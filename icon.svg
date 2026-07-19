@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141b45"/>
+      <stop offset="0.55" stop-color="#0d1230"/>
+      <stop offset="1" stop-color="#070a17"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="0.5" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#fde047"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.75" cy="0.25" r="0.8">
+      <stop offset="0" stop-color="#818cf8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="110" fill="url(#glow)"/>
+  <!-- level path dots -->
+  <circle cx="120" cy="392" r="13" fill="#34d399"/>
+  <circle cx="196" cy="344" r="13" fill="#34d399" opacity="0.75"/>
+  <circle cx="152" cy="272" r="13" fill="#fbbf24" opacity="0.85"/>
+  <path d="M120 392 Q158 380 196 344 Q210 300 152 272" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 20"/>
+  <!-- the bow arc -->
+  <path d="M136 376 A 216 216 0 0 1 376 136" fill="none" stroke="url(#arc)" stroke-width="34" stroke-linecap="round"/>
+  <!-- arrow -->
+  <line x1="196" y1="316" x2="356" y2="156" stroke="url(#arrow)" stroke-width="30" stroke-linecap="round"/>
+  <path d="M392 120 L272 148 L364 240 Z" fill="url(#arrow)"/>
+  <!-- stars -->
+  <path d="M394 330 l10 22 24 3 -17 17 4 24 -21 -11 -21 11 4 -24 -17 -17 24 -3 z" fill="#fde047"/>
+  <path d="M436 258 l6 13 15 2 -11 10 3 15 -13 -7 -13 7 3 -15 -11 -10 15 -2 z" fill="#fde047" opacity="0.8"/>
+  <path d="M120 148 l7 15 17 2 -12 12 3 17 -15 -8 -15 8 3 -17 -12 -12 17 -2 z" fill="#ffffff" opacity="0.55"/>
+</svg>

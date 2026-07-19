@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Conquer — Level Up, One Quest a Day</title>
+<meta name="theme-color" content="#0a0e22">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Conquer">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏹</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root{
+  --bg0:#070a17; --bg1:#0d1230; --bg2:#131a3f;
+  --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.085);
+  --border:rgba(255,255,255,.11); --border2:rgba(255,255,255,.22);
+  --text:#eef1ff; --dim:#9aa3c7; --faint:#6b74a0;
+  --mind1:#22d3ee; --mind2:#818cf8;
+  --soul1:#fb7185; --soul2:#fbbf24;
+  --gold:#fde047; --green:#34d399; --red:#f87171;
+  --shadow:0 10px 30px rgba(0,0,0,.45);
+  --rad:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(129,140,248,.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 15%, rgba(34,211,238,.10), transparent 55%),
+    radial-gradient(800px 600px at 60% 110%, rgba(251,113,133,.10), transparent 60%),
+    linear-gradient(180deg,var(--bg0) 0%,var(--bg1) 55%,#0a0f28 100%);
+  background-attachment:fixed;
+  min-height:100dvh;
+  overflow-x:hidden;
+}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 22%, rgba(255,255,255,.55) 45%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 32% 8%, rgba(255,255,255,.4) 45%, transparent 55%),
+    radial-gradient(1.6px 1.6px at 58% 18%, rgba(255,255,255,.45) 45%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 76% 6%, rgba(255,255,255,.5) 45%, transparent 55%),
+    radial-gradient(1.3px 1.3px at 90% 30%, rgba(255,255,255,.4) 45%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 22% 55%, rgba(255,255,255,.3) 45%, transparent 55%),
+    radial-gradient(1.5px 1.5px at 44% 42%, rgba(255,255,255,.35) 45%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 68% 60%, rgba(255,255,255,.3) 45%, transparent 55%),
+    radial-gradient(1.3px 1.3px at 84% 76%, rgba(255,255,255,.35) 45%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 8% 84%, rgba(255,255,255,.3) 45%, transparent 55%);
+  animation:twinkle 5.5s ease-in-out infinite alternate;
+}
+@keyframes twinkle{from{opacity:.5}to{opacity:1}}
+
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:14px 14px 96px;min-height:100dvh}
+h1,h2,h3,.baloo,button{font-family:'Baloo 2','Nunito',system-ui,sans-serif}
+
+/* ============ HUD ============ */
+#hud{display:flex;align-items:center;gap:12px;padding:10px 4px 14px}
+.lvl-ring{position:relative;width:64px;height:64px;flex:0 0 64px;filter:drop-shadow(0 4px 10px rgba(129,140,248,.35))}
+.lvl-ring svg{transform:rotate(-90deg)}
+.lvl-ring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:22px}
+.lvl-ring .lab{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);font-size:8.5px;font-weight:900;letter-spacing:.12em;background:linear-gradient(90deg,var(--mind2),var(--mind1));padding:2px 7px;border-radius:99px;color:#0a0e22}
+.hud-mid{flex:1;min-width:0}
+.hud-name{font-family:'Baloo 2';font-weight:700;font-size:18px;line-height:1.1;display:flex;align-items:center;gap:7px}
+.hud-rank{font-size:12px;color:var(--dim);font-weight:700}
+.xpbar{margin-top:7px;height:12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--border);overflow:hidden;position:relative}
+.xpbar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mind1),var(--mind2),#c084fc);box-shadow:0 0 12px rgba(129,140,248,.7);transition:width .7s cubic-bezier(.22,1,.36,1)}
+.xpbar b{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:8.5px;color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.6);letter-spacing:.03em}
+.hud-right{display:flex;flex-direction:column;align-items:center;gap:6px}
+.streak-chip{display:flex;align-items:center;gap:4px;background:linear-gradient(135deg,rgba(251,146,60,.22),rgba(251,113,133,.18));border:1px solid rgba(251,146,60,.45);padding:5px 11px;border-radius:99px;font-weight:900;font-size:14px}
+.streak-chip.hot .fl{display:inline-block;animation:flame 1s ease-in-out infinite alternate}
+@keyframes flame{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.22) rotate(5deg)}}
+.gear{background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--dim);font-size:15px;padding:4px 10px;cursor:pointer}
+
+/* ============ GENERIC ============ */
+.screen{display:none;animation:pop .28s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.date-row{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 12px}
+.date-row h2{font-size:21px;font-weight:800}
+.date-row span{color:var(--dim);font-size:12.5px;font-weight:700}
+.chip{font-size:10.5px;font-weight:900;letter-spacing:.09em;padding:4px 10px;border-radius:99px;text-transform:uppercase}
+.chip.mind{background:rgba(34,211,238,.16);color:#7ee7f7;border:1px solid rgba(34,211,238,.4)}
+.chip.soul{background:rgba(251,113,133,.16);color:#fda4af;border:1px solid rgba(251,113,133,.4)}
+.chip.plain{background:rgba(255,255,255,.07);color:var(--dim);border:1px solid var(--border);text-transform:none;letter-spacing:.02em}
+.chip.gold{background:rgba(253,224,71,.15);color:var(--gold);border:1px solid rgba(253,224,71,.45)}
+.btn{border:none;border-radius:14px;padding:12px 16px;font-size:14.5px;font-weight:800;cursor:pointer;font-family:'Baloo 2';display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s ease,filter .15s;color:var(--text);text-decoration:none}
+.btn:active{transform:scale(.95)}
+.btn.play{background:linear-gradient(135deg,var(--c1,var(--mind1)),var(--c2,var(--mind2)));color:#071022;flex:1;box-shadow:0 6px 18px rgba(34,211,238,.3)}
+.btn.ghost{background:rgba(255,255,255,.06);border:1.5px solid var(--border);color:var(--dim)}
+.btn.done{background:rgba(52,211,153,.14);border:1.5px solid rgba(52,211,153,.55);color:#6ee7b7}
+.btn.gold{background:linear-gradient(135deg,#fde047,#f59e0b);color:#221a02;flex:1;box-shadow:0 6px 20px rgba(253,224,71,.35)}
+.btn.wa{background:linear-gradient(135deg,#25d366,#128c7e);color:#04140b;box-shadow:0 6px 18px rgba(37,211,102,.35)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mini{border:none;border-radius:11px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer;font-family:'Baloo 2';color:var(--text);background:rgba(255,255,255,.09);border:1px solid var(--border);text-decoration:none}
+.mini.go{background:rgba(34,211,238,.15);border-color:rgba(34,211,238,.4);color:#7ee7f7}
+.mini:disabled{opacity:.45}
+.banner{border-radius:16px;padding:12px 15px;font-size:13px;font-weight:700;margin-bottom:13px;border:1px solid}
+.banner.warn{background:rgba(253,224,71,.08);border-color:rgba(253,224,71,.35);color:#fef08a}
+.banner.bday{background:linear-gradient(135deg,rgba(251,113,133,.18),rgba(192,132,252,.18));border-color:rgba(251,113,133,.5);color:#fecdd3;font-size:14px}
+.banner.ok{background:rgba(52,211,153,.09);border-color:rgba(52,211,153,.4);color:#a7f3d0}
+
+/* ============ HOME HERO CARDS ============ */
+.hero{position:relative;border-radius:22px;padding:1.6px;margin-bottom:14px;background:linear-gradient(140deg,var(--c1),transparent 45%,transparent 60%,var(--c2));box-shadow:var(--shadow)}
+.hero.bossy{background:linear-gradient(135deg,#fde047,#f59e0b 40%,#fde047 80%);background-size:250% 250%;animation:shimmer 2.6s linear infinite}
+@keyframes shimmer{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero-in{background:linear-gradient(180deg,#12173a 0%,#0e1330 100%);border-radius:20px;padding:15px 15px 13px;display:flex;gap:13px;align-items:flex-start}
+.hero-art{width:62px;height:62px;flex:0 0 62px;border-radius:18px;display:grid;place-items:center;font-size:31px;background:linear-gradient(140deg,var(--tint1),var(--tint2));border:1px solid var(--border2);box-shadow:inset 0 0 18px rgba(0,0,0,.25)}
+.hero-m{flex:1;min-width:0}
+.hero-world{font-size:11px;color:var(--dim);font-weight:800;letter-spacing:.04em;margin-bottom:2px}
+.hero-title{font-family:'Baloo 2';font-size:17.5px;font-weight:700;line-height:1.2;margin-bottom:3px}
+.hero-sub{font-size:12px;color:#b6bee2;line-height:1.45;margin-bottom:10px}
+.hero-btns{display:flex;gap:8px;flex-wrap:wrap}
+.hero-btns .btn{padding:10px 14px;font-size:13.5px}
+.moons{font-size:12px;letter-spacing:1px}
+.lvl-tag{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.08em;background:rgba(255,255,255,.09);border:1px solid var(--border);color:var(--dim);border-radius:8px;padding:2px 7px;margin-left:6px}
+.redemption{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4);color:#fca5a5;border-radius:12px;padding:7px 11px;font-size:11.5px;font-weight:800;margin-bottom:8px;display:inline-block}
+.starrow-sm{color:var(--gold);font-size:12.5px;letter-spacing:1.5px}
+
+/* intel */
+.intel{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.intel .em{font-size:24px}
+.intel .t{flex:1;min-width:0}
+.intel .t b{font-size:13.5px;display:block}
+.intel .t span{font-size:11.5px;color:var(--dim)}
+
+/* ============ WORLD MAP ============ */
+.trackswitch{display:flex;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px;margin-bottom:15px;position:sticky;top:8px;z-index:20;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.trackswitch button{flex:1;border:none;border-radius:12px;padding:9px 0;font-family:'Baloo 2';font-weight:800;font-size:14px;background:transparent;color:var(--dim);cursor:pointer}
+.trackswitch button.on.mind{background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(129,140,248,.25));color:#aef3ff;border:1px solid rgba(34,211,238,.35)}
+.trackswitch button.on.soul{background:linear-gradient(135deg,rgba(251,113,133,.25),rgba(251,191,36,.22));color:#ffd3da;border:1px solid rgba(251,113,133,.35)}
+
+.world{border-radius:22px;background:var(--card);border:1px solid var(--border);margin-bottom:14px;overflow:hidden}
+.world.current{border-color:var(--border2);background:var(--card2);box-shadow:var(--shadow)}
+.world.locked{opacity:.55}
+.world-head{display:flex;gap:12px;align-items:center;padding:14px 15px}
+.world-art{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(140deg,var(--tint1),var(--tint2));border:1px solid var(--border2)}
+.world-head .m{flex:1;min-width:0}
+.world-head .m b{font-family:'Baloo 2';font-size:16px;display:block}
+.world-head .m em{font-size:11.5px;color:var(--dim);font-weight:700;font-style:italic;display:block;line-height:1.35;margin-top:1px}
+.world-head .m span{font-size:11px;color:var(--faint);font-weight:800;display:block;margin-top:3px}
+.ring{position:relative;width:44px;height:44px;flex:0 0 44px}
+.ring svg{transform:rotate(-90deg)}
+.ring i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:900;color:var(--dim)}
+.world-blurb-lock{padding:0 15px 13px;font-size:11.5px;color:var(--faint);font-weight:700}
+.playnext{margin:0 15px 13px;border:none;background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--dim);border-radius:10px;padding:7px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:'Baloo 2'}
+.done-tag{display:inline-block;margin:0 15px 13px;font-size:11.5px;font-weight:900;color:var(--gold)}
+
+.path-wrap{position:relative;margin:2px 6px 10px}
+.path-svg{position:absolute;inset:0;width:100%;height:100%}
+.lnode{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:16px;cursor:pointer;border:2px solid var(--border2);background:#141a40;color:var(--faint);transition:transform .15s;z-index:2}
+.lnode:active{transform:translate(-50%,-50%) scale(.92)}
+.lnode.done{background:linear-gradient(140deg,var(--tint1),var(--tint2));color:#0a0e22;border-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.lnode.cur{background:linear-gradient(140deg,var(--c1),var(--c2));color:#0a0e22;border-color:#fff3;box-shadow:0 0 0 5px rgba(255,255,255,.08),0 0 22px var(--glow);animation:pulse 1.7s ease-in-out infinite}
+.lnode.locked{background:rgba(255,255,255,.04);border-style:dashed;font-size:14px}
+.lnode.boss{width:62px;height:62px;border-radius:22px;font-size:26px}
+.lnode.boss.cur{animation:pulse 1.4s ease-in-out infinite}
+.lnode.boss.pass{background:linear-gradient(140deg,#fde047,#f59e0b);border-color:transparent}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.09)}}
+.lnode .stars-under{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:9.5px;letter-spacing:.5px;color:var(--gold);text-shadow:0 1px 3px #000;white-space:nowrap}
+.marker{position:absolute;transform:translate(-50%,-130%);font-size:24px;z-index:3;animation:bob 1.2s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+@keyframes bob{0%,100%{transform:translate(-50%,-130%)}50%{transform:translate(-50%,-152%)}}
+.deeper{padding:2px 15px 14px;display:flex;gap:7px;flex-wrap:wrap}
+.deeper a{font-size:11px;font-weight:800;color:#a5b4fc;border:1px solid rgba(129,140,248,.4);background:rgba(129,140,248,.1);padding:5px 10px;border-radius:99px;text-decoration:none}
+
+/* ============ BADGES / STATS ============ */
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bdg{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 8px;text-align:center}
+.bdg .e{font-size:28px;display:block;margin-bottom:6px}
+.bdg b{font-size:11.5px;display:block;line-height:1.25}
+.bdg span{font-size:9.5px;color:var(--faint);display:block;margin-top:3px;line-height:1.3}
+.bdg.locked{opacity:.4;filter:grayscale(.9)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 14px}
+.stat b{font-family:'Baloo 2';font-size:23px;display:block}
+.stat span{font-size:11px;color:var(--dim);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px;margin-bottom:14px}
+.panel h3{font-size:14.5px;margin-bottom:11px;color:#cdd4f5}
+.week{display:flex;gap:8px;align-items:flex-end;height:86px}
+.week .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.week .bar{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--mind1),var(--mind2));min-height:4px;transition:height .5s ease}
+.week .bar.zero{background:rgba(255,255,255,.08)}
+.week label{font-size:9.5px;color:var(--faint);font-weight:800}
+.ranks .r{display:flex;align-items:center;gap:10px;padding:7px 4px;font-size:13px;color:var(--dim);font-weight:700}
+.ranks .r.cur{color:var(--text);background:rgba(255,255,255,.05);border-radius:10px;padding:7px 10px}
+.ranks .r .lv{margin-left:auto;font-size:11px;color:var(--faint);font-weight:900}
+
+/* ============ NAV ============ */
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(452px,calc(100% - 28px));display:flex;background:rgba(13,18,48,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--border2);border-radius:22px;padding:7px;z-index:40;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+#nav button{flex:1;border:none;background:transparent;color:var(--faint);font-family:'Baloo 2';font-weight:800;font-size:10.5px;padding:7px 0 5px;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+#nav button .i{font-size:19px;line-height:1}
+#nav button.on{background:rgba(129,140,248,.16);color:#c7d2fe}
+
+/* ============ MODALS ============ */
+.overlay{position:fixed;inset:0;background:rgba(4,6,16,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;z-index:60;padding:18px}
+.overlay.on{display:grid}
+.modal{width:min(430px,100%);max-height:88dvh;overflow-y:auto;background:linear-gradient(180deg,#141a40,#0e1330);border:1px solid var(--border2);border-radius:24px;padding:22px;animation:pop .25s ease;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal h2{font-size:21px;margin-bottom:6px}
+.modal .sub{color:var(--dim);font-size:13px;line-height:1.55;margin-bottom:16px;font-weight:600}
+.center{text-align:center}
+.big-e{font-size:64px;line-height:1;display:block;margin-bottom:10px;animation:bounceIn .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bounceIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1.5px solid var(--border);border-radius:14px;padding:13px 15px;color:var(--text);font-size:14px;font-weight:700;margin-bottom:9px;cursor:pointer;font-family:'Nunito';transition:all .15s}
+.opt:hover{border-color:var(--border2)}
+.opt.sel{border-color:var(--mind1);background:rgba(34,211,238,.1)}
+.opt.right{border-color:var(--green);background:rgba(52,211,153,.13)}
+.opt.wrong{border-color:var(--red);background:rgba(248,113,113,.12);opacity:.7}
+.field{width:100%;background:rgba(255,255,255,.06);border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;color:var(--text);font-size:15px;font-weight:700;font-family:'Nunito';margin-bottom:12px}
+.field:focus{outline:none;border-color:var(--mind1)}
+textarea.field{min-height:76px;font-size:11px;font-weight:600;word-break:break-all}
+.row2{display:flex;gap:9px}
+.row2>*{flex:1}
+.setline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;font-weight:700}
+.setline:last-child{border:none}
+.seg{display:flex;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:11px;padding:3px}
+.seg button{border:none;background:transparent;color:var(--dim);font-weight:800;font-size:12.5px;padding:6px 13px;border-radius:8px;cursor:pointer;font-family:'Baloo 2'}
+.seg button.on{background:linear-gradient(135deg,var(--mind1),var(--mind2));color:#081022}
+.footer-love{text-align:center;color:var(--faint);font-size:11px;margin-top:16px;font-weight:700;line-height:1.6}
+.small-link{color:var(--faint);font-size:11.5px;text-align:center;display:block;margin-top:10px;cursor:pointer;font-weight:700;text-decoration:underline}
+.danger{color:#fca5a5}
+.quiz-prog{display:flex;gap:6px;margin-bottom:14px}
+.quiz-prog i{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.1)}
+.quiz-prog i.done{background:linear-gradient(90deg,var(--gold),#f59e0b)}
+
+/* level-clear stars */
+.star-stage{display:flex;justify-content:center;gap:10px;margin:6px 0 14px;height:74px;align-items:center}
+.star-stage .st{font-size:56px;opacity:.18;filter:grayscale(1);transform:scale(.6)}
+.star-stage .st.won{opacity:1;filter:none;animation:starPop .5s cubic-bezier(.34,1.8,.64,1) forwards}
+.star-stage .st.w2{animation-delay:.25s;opacity:.18;filter:grayscale(1)}
+.star-stage .st.w3{animation-delay:.5s;opacity:.18;filter:grayscale(1)}
+@keyframes starPop{0%{opacity:.2;filter:grayscale(1);transform:scale(.4) rotate(-30deg)}60%{transform:scale(1.35) rotate(8deg)}100%{opacity:1;filter:none;transform:scale(1) rotate(0)}}
+.xp-float{position:fixed;z-index:70;font-family:'Baloo 2';font-weight:800;font-size:20px;color:var(--gold);text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none;animation:floatUp 1.15s ease-out forwards}
+@keyframes floatUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-70px)}}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:rgba(20,26,64,.96);border:1px solid var(--border2);color:var(--text);font-size:13px;font-weight:800;padding:11px 18px;border-radius:14px;z-index:75;opacity:0;transition:all .25s ease;pointer-events:none;max-width:86%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 5px),-50%)}75%{transform:translate(calc(-50% + 5px),-50%)}}
+.lnode.deny{animation:shake .3s ease 2}
+
+/* ============ v3 additions ============ */
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
+.subtabs{display:flex;gap:5px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:15px;padding:4px;margin:0 0 14px}
+.subtabs button{flex:1;background:none;border:none;border-radius:11px;padding:9px 2px;font-family:'Baloo 2';font-weight:800;font-size:12px;color:var(--dim);cursor:pointer;white-space:nowrap}
+.subtabs button.on{background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(129,140,248,.22));color:var(--text);box-shadow:inset 0 0 0 1px rgba(129,140,248,.4)}
+.pick{border-radius:var(--rad);border:1px solid var(--border);background:var(--card);padding:12px;display:flex;gap:11px;align-items:center;margin-bottom:10px}
+.pick .art{font-size:28px;width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--tint1,rgba(34,211,238,.15)),var(--tint2,rgba(129,140,248,.15)))}
+.pick .m{flex:1;min-width:0}
+.pick .m b{font-size:14.5px;display:block;font-family:'Baloo 2'}
+.pick .m em{display:block;font-style:normal;color:var(--dim);font-size:11.5px;margin:1px 0 3px;line-height:1.35}
+.pick .m span{font-size:10.5px;color:var(--faint);font-weight:700}
+.pick .btns{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.pick.got{opacity:.7}
+.moonsline{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:9px 12px;font-size:11.5px;color:var(--dim);font-weight:700;margin-bottom:12px;line-height:1.4}
+.sechead{font-size:11.5px;font-weight:900;letter-spacing:.09em;color:var(--faint);margin:16px 2px 8px;text-transform:uppercase}
+
+.todaystrip{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 13px;margin-bottom:10px}
+.dayring{position:relative;width:34px;height:34px;flex:0 0 34px}
+.dayring svg{transform:rotate(-90deg)}
+.dayring i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:14px;color:#34d399;font-weight:900}
+.ts-m{flex:1;min-width:0}
+.ts-m b{display:block;font-size:12.5px;font-family:'Baloo 2'}
+.ts-m span{font-size:11px;color:var(--dim);font-weight:700}
+.ts-m .dim{opacity:.3;font-style:normal}
+.wdots{display:flex;gap:3px}
+.wd{width:15px;height:15px;border-radius:5px;display:grid;place-items:center;font-size:8px;color:#04120c;font-weight:900}
+.nudge{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);font-weight:700;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:7px 11px;margin-bottom:10px;cursor:pointer}
+.nudge b{color:var(--text)}
+.nudge .pb{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-left:4px}
+.nudge .pb i{display:block;height:100%;background:linear-gradient(90deg,#fde047,#f59e0b);border-radius:3px}
+.upnext{display:flex;align-items:center;gap:11px;width:100%;background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(129,140,248,.16));border:1px solid rgba(34,211,238,.35);border-radius:14px;padding:11px 13px;margin-bottom:12px;cursor:pointer;color:var(--text);text-align:left}
+.upnext .ue{font-size:24px}
+.upnext .um{flex:1;font-size:13.5px;font-weight:700;font-family:'Baloo 2'}
+.upnext .um b{display:block;font-size:10px;letter-spacing:.08em;color:#22d3ee;margin-bottom:1px}
+.upnext .ua{font-size:16px;color:#22d3ee}
+.hpbar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin:5px 0 6px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#818cf8);border-radius:2px}
+.stat.tap{cursor:pointer;border-color:rgba(255,255,255,.22)}
+.stat.tap:active{transform:scale(.97)}
+.modal-sub{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:12px 0 7px;font-weight:900}
+.world .world-head{cursor:pointer;position:relative}
+.world .wcar{position:absolute;right:2px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.45);font-size:19px;font-weight:900;transition:transform .2s}
+.world.open .wcar{transform:translateY(-50%) rotate(90deg)}
+.world .wbody{display:none;margin-top:10px}
+.world.open .wbody{display:block}
+.lname{position:absolute;transform:translateY(-50%);max-width:44%;font-size:11px;line-height:1.3;color:rgba(255,255,255,.82);cursor:pointer}
+.lname b{display:block;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.45);font-weight:900}
+.lname i{display:block;font-style:normal;font-size:9.5px;color:rgba(255,255,255,.38)}
+.lname.l{text-align:right}
+.lname.r{text-align:left}
+.lname.locked{opacity:.55}
+.lname.cur{color:#fff;font-weight:700}
+.lname.boss{color:#fca5a5}
+.preview-path{pointer-events:none;opacity:.8;margin-top:10px}
+.note-in textarea,.note-edit{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;color:#fff;padding:10px 12px;font:inherit;font-size:13.5px;resize:vertical;outline:none}
+.note-in textarea:focus,.note-edit:focus{border-color:rgba(255,255,255,.35)}
+.note-in{margin-bottom:14px}
+.note-tile{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:11px 13px;margin-bottom:9px;cursor:pointer}
+.note-tile:active{transform:scale(.985)}
+.note-tile .nd{font-size:10px;letter-spacing:.06em;color:rgba(255,255,255,.45);font-weight:800}
+.note-tile p{margin:3px 0 0;font-size:13px;line-height:1.45;color:rgba(255,255,255,.9);word-break:break-word}
+
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div id="app">
+  <header id="hud"></header>
+  <main>
+    <section id="screen-today" class="screen on"></section>
+    <section id="screen-map" class="screen"></section>
+    <section id="screen-badges" class="screen"></section>
+    <section id="screen-stats" class="screen"></section>
+  </main>
+</div>
+<nav id="nav">
+  <button data-s="today" class="on"><span class="i">🏠</span>Home</button>
+  <button data-s="map"><span class="i">🗺️</span>Worlds</button>
+  <button data-s="stats"><span class="i">🧭</span>Journey</button>
+</nav>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+<script>
+const CURRICULUM = {"version":1,"built":"2026-07-16","order":{"mind":["ai-foundations","investing-101","guesstimation","python-basics","blockchain-basics","fno-basics","revops-data","cert-sprint"],"soul":["ukulele-kickstart","asl-level1","music-theory","carnatic-vocal","guitar-first-steps","harmonica-basics","language-launchpad","beatbox-basics"]},"arcs":[{"id":"ai-foundations","title":"AI Awakening","emoji":"🤖","subject":"AI, LLMs & automation basics","track":"mind","quests":[{"day":1,"title":"AI vs ML: Meet the Machines","task":"Watch IBM's 6-min AI vs Machine Learning explainer, then note 2 ways you already use ML daily.","minutes":8,"type":"video","url":"https://www.youtube.com/watch?v=4RixMPF4xis","source":"IBM Technology"},{"day":2,"title":"Peek Inside a Neural Network","task":"Watch video 1 of 3Blue1Brown's Neural Networks playlist (up to minute 18) — just absorb the intuition.","minutes":18,"type":"video","url":"https://www.youtube.com/playlist?list=PLZZWrBYkx7Otcjr3eCLZDCgfpqnxMY29s","source":"3Blue1Brown"},{"day":3,"title":"How ChatGPT Really Works","task":"Watch 'Large Language Models explained briefly' — how next-word prediction becomes a chatbot.","minutes":9,"type":"video","url":"https://www.youtube.com/watch?v=LPZh9BOjkQs","source":"3Blue1Brown"},{"day":4,"title":"Prompt Power 101","task":"Read Learn Prompting's beginner intro, then try 2 prompts on any chatbot using its tips.","minutes":12,"type":"read","url":"https://learnprompting.org/docs/basics/introduction","source":"learnprompting.org"},{"day":5,"title":"Prompt Like a Pro","task":"Start Google Prompting Essentials (free) and complete the first lesson of the path.","minutes":15,"type":"course","url":"https://www.skills.google/paths/2337/course_templates/1229","source":"Google Skills"},{"day":6,"title":"Agents Assemble","task":"Watch IBM's 'What are AI Agents?' — how agents plan, remember, and use tools.","minutes":13,"type":"video","url":"https://www.youtube.com/watch?v=F8NKVhkZZWI","source":"IBM Technology"},{"day":7,"title":"Spot the Agent at Work","task":"Read Google Cloud's AI agents guide and list 2 RevOps tasks an agent could handle for you.","minutes":10,"type":"read","url":"https://cloud.google.com/discover/what-are-ai-agents","source":"Google Cloud"},{"day":8,"title":"Automation Unlocked: Zapier","task":"Start the free 'Zapier basics: from A to Zap' path — do the first lesson (triggers vs actions).","minutes":15,"type":"course","url":"https://learn.zapier.com/path/zapier-basics-from-a-to-zap","source":"Zapier Academy"},{"day":9,"title":"Cast Your First Zap","task":"Follow 'Build your first Zap' and create a working 2-step automation on a free account.","minutes":15,"type":"practice","url":"https://learn.zapier.com/build-your-first-zap","source":"Zapier Academy"},{"day":10,"title":"Chat With Your Docs: RAG","task":"Watch IBM's RAG explainer; note how retrieval keeps answers grounded in YOUR documents.","minutes":8,"type":"video","url":"https://www.youtube.com/watch?v=T-D1OfcDW1M","source":"IBM Technology"},{"day":11,"title":"AI Office Toolbelt","task":"Skim Zapier's best AI productivity tools roundup and pick 2 tools to try at work this week.","minutes":12,"type":"read","url":"https://zapier.com/blog/best-ai-productivity-tools/","source":"Zapier Blog"},{"day":12,"title":"Capstone: Tiny Automation","task":"Build one real automation (e.g., form/email → Google Sheets log) in Zapier — or n8n's free Level 1 course.","minutes":18,"type":"practice","url":"https://learn.zapier.com/","source":"Zapier Academy"}],"quiz":[{"q":"At its core, what does a large language model (LLM) like ChatGPT do?","options":["Searches the live internet for every answer","Predicts the next word based on patterns learned from huge amounts of text","Copies answers from a built-in encyclopedia","Runs formulas in a hidden spreadsheet"],"answer":1},{"q":"In Zapier, an automation (a 'Zap') is made of what?","options":["A dashboard and a chart","A database and a query","A trigger followed by one or more actions","A prompt and a reply"],"answer":2},{"q":"What makes an AI agent different from a basic chatbot?","options":["It can plan steps and use tools to take actions toward a goal","It always gives shorter answers","It works only offline","It cannot make mistakes"],"answer":0}]},{"id":"investing-101","title":"Dalal Street Decoded","emoji":"📈","subject":"Indian stock market basics","track":"mind","quests":[{"day":1,"title":"Why invest at all?","task":"Read Varsity Ch.1 — how inflation eats idle rupees and why equity beats FDs long-term.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/the-need-to-invest/","source":"Zerodha Varsity"},{"day":2,"title":"Watch: why the market beats your FD","task":"Watch Varsity's video Chapter 1 'Why Should You Invest' to lock in yesterday's idea.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=YGh8C6C4yDQ","source":"Zerodha Varsity (YouTube)"},{"day":3,"title":"Meet SEBI, the market's referee","task":"Read how SEBI, RBI and exchanges keep the Indian market fair — know your guardians.","minutes":10,"type":"read","url":"https://zerodha.com/varsity/chapter/regulators/","source":"Zerodha Varsity"},{"day":4,"title":"Brokers, banks & the backstage crew","task":"Read about brokers, depositories (NSDL/CDSL) and banks — the pipes your money flows through.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/financial-intermediaries/","source":"Zerodha Varsity"},{"day":5,"title":"IPO origins: from idea to Series A","task":"Read IPO Markets Part 1 — how a company raises money before it ever lists.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/the-ipo-markets-part-1/","source":"Zerodha Varsity"},{"day":6,"title":"IPO day: how companies go public","task":"Read IPO Markets Part 2 — the primary market, and why companies list on NSE/BSE.","minutes":15,"type":"read","url":"https://zerodha.com/varsity/chapter/the-ipo-markets-part-2/","source":"Zerodha Varsity"},{"day":7,"title":"The secondary market: where you trade","task":"Read what actually happens when you buy a share from another investor on the exchange.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/the-stock-markets/","source":"Zerodha Varsity"},{"day":8,"title":"Rachana's crash course, part one","task":"Watch the first 15 minutes of CA Rachana Ranade's Lecture 1 (bookmark the rest for later).","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=Xn7KWR9EOGQ","source":"CA Rachana Ranade (YouTube)"},{"day":9,"title":"T+1: how your shares actually settle","task":"Read the clearing & settlement chapter — what happens between 'buy' and shares in your demat.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/clearing-and-settlement-process/","source":"Zerodha Varsity"},{"day":10,"title":"Nifty & Sensex, decoded","task":"Read how index values are built and what 'Nifty up 1%' really tells you.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/the-stock-markets-index/","source":"Zerodha Varsity"},{"day":11,"title":"Mutual funds & the magic of SIPs","task":"Read the mutual funds intro, then note how a monthly SIP automates rupee-cost averaging.","minutes":15,"type":"read","url":"https://zerodha.com/varsity/chapter/introduction-to-mutual-funds/","source":"Zerodha Varsity"},{"day":12,"title":"Quest: build your first watchlist","task":"Open the Varsity site/app, skim Module 1's remaining chapters, and jot a 5-stock NSE watchlist you'll track daily.","minutes":10,"type":"practice","url":"https://zerodha.com/varsity/","source":"Zerodha Varsity"}],"quiz":[{"q":"Who is the primary regulator of India's stock markets?","options":["RBI","SEBI","IRDAI","NITI Aayog"],"answer":1},{"q":"The Sensex tracks 30 large companies listed on which exchange?","options":["NSE","MCX","BSE","NASDAQ"],"answer":2},{"q":"In a SIP (Systematic Investment Plan), you...","options":["invest a fixed amount at regular intervals","buy only IPO shares","trade futures every day","lend money to your broker"],"answer":0}]},{"id":"guesstimation","title":"The Guesstimate Gym","emoji":"🧮","subject":"Estimation & Fermi problems","track":"mind","quests":[{"day":1,"title":"Fermi: estimate like a physicist","task":"Watch TED-Ed's 'A clever way to estimate enormous numbers' — the piano-tuners trick behind all guesstimates.","minutes":6,"type":"video","url":"https://www.youtube.com/watch?v=0YzvupOX8Is","source":"TED-Ed (YouTube)"},{"day":2,"title":"Market sizing in 7 steps","task":"Read CaseCoach's 7-step market sizing method and copy the steps onto a flashcard.","minutes":10,"type":"read","url":"https://casecoach.com/b/market-sizing-case-interview/","source":"CaseCoach"},{"day":3,"title":"Top-down vs bottom-up","task":"Read when to size from population down vs from one unit up — then classify 3 example questions yourself.","minutes":8,"type":"read","url":"https://www.gradnext.co/post/market-sizing-top-down-vs-bottom-up-when-to-use-which-approach","source":"GradNext"},{"day":4,"title":"Watch a sizing framework in action","task":"Watch 'Market Sizing Questions - 7 Steps to Ace Any Question!' and pause to guess each step before it's revealed.","minutes":10,"type":"video","url":"https://www.youtube.com/watch?v=gCu3u8QJSwk","source":"My Consulting Offer (YouTube)"},{"day":5,"title":"Guesstimates, the consultant way","task":"Read MConsultingPrep's market-sizing & guesstimate guide — segmentation, assumptions, sanity checks.","minutes":12,"type":"read","url":"https://mconsultingprep.com/case-interview-market-sizing-guesstimate","source":"MConsultingPrep"},{"day":6,"title":"Drill: size a market yourself","task":"Pick one Crafting Cases example, solve it on paper first ('How many X in Y'), then compare with their walkthrough.","minutes":15,"type":"practice","url":"https://www.craftingcases.com/market-sizing-examples/","source":"Crafting Cases"},{"day":7,"title":"Memorize your India anchor numbers","task":"Learn the anchors: India ~140 crore people, ~4-5 per household, metro populations — quiz yourself from this list.","minutes":12,"type":"read","url":"https://laveshdalmiya.medium.com/data-points-for-guesstimate-44bdea69010f","source":"Medium (Lavesh Dalmiya)"},{"day":8,"title":"Boss drill: two sizings, out loud","task":"Attempt two of Victor Cheng's market sizing questions using India numbers, talking your logic out loud.","minutes":15,"type":"practice","url":"https://caseinterview.com/market-sizing-questions","source":"CaseInterview.com (Victor Cheng)"}],"quiz":[{"q":"A Fermi problem asks you to...","options":["compute an exact answer with a calculator","reach a rough answer using logical assumptions","memorize statistics tables","guess randomly"],"answer":1},{"q":"Bottom-up market sizing starts from...","options":["the total economy and narrows down","individual units or users and builds up","competitor revenues only","stock prices"],"answer":1},{"q":"India's population is roughly...","options":["500 million","900 million","1.4 billion","2.5 billion"],"answer":2}]},{"id":"python-basics","title":"Python Quest","emoji":"🐍","subject":"Practical Python for data work","track":"mind","quests":[{"day":1,"title":"Enter the Colab Portal","task":"Open Google Colab's Welcome notebook (no install!), run the first cells, then print('hello Archana').","minutes":10,"type":"practice","url":"https://colab.research.google.com/notebooks/welcome.ipynb","source":"Google Colab"},{"day":2,"title":"Variables: Your First Spell","task":"Do Kaggle Python Lesson 1 'Hello, Python' (free account) — variables, numbers, syntax.","minutes":15,"type":"course","url":"https://www.kaggle.com/learn/python","source":"Kaggle Learn"},{"day":3,"title":"String Sorcery","task":"Watch Corey Schafer's strings tutorial up to minute 15, then try 3 string methods in Colab.","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=k9TUPpGqYTo","source":"Corey Schafer"},{"day":4,"title":"Lists: Your Loot Inventory","task":"Watch Corey Schafer's lists video up to minute 15; make a list of 5 client names and .append() one.","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=W8KRzm-HUcc","source":"Corey Schafer"},{"day":5,"title":"Loop-de-Loop","task":"Watch Corey Schafer's loops video (10 min), then write a for-loop in Colab printing 1 to 10.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=6iF8Xb7Z3wQ","source":"Corey Schafer"},{"day":6,"title":"Forge Your Functions","task":"Do Kaggle Python Lesson 2 'Functions and Getting Help' — write and call your first function.","minutes":15,"type":"course","url":"https://www.kaggle.com/learn/python","source":"Kaggle Learn"},{"day":7,"title":"Pandas Joins the Party","task":"Do Kaggle Pandas Lesson 1 'Creating, Reading and Writing' — your first DataFrame.","minutes":15,"type":"course","url":"https://www.kaggle.com/learn/pandas","source":"Kaggle Learn"},{"day":8,"title":"DataFrames, Level 2","task":"Watch Corey Schafer's Pandas Part 1 up to minute 17 (skip the install part — you have Colab); try df.head().","minutes":17,"type":"video","url":"https://www.youtube.com/watch?v=ZyhVh-qRZPA","source":"Corey Schafer"},{"day":9,"title":"CSV: Open the Vault","task":"Watch Pandas Part 11 up to minute 12 (CSV section), then load any CSV in Colab with pd.read_csv.","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=N6hyN6BW6ao","source":"Corey Schafer"},{"day":10,"title":"Boss Level: Mini Analysis","task":"In a fresh Colab notebook, load a small sales CSV and print .head(), .shape, and one column's .sum().","minutes":18,"type":"practice","url":"https://colab.research.google.com/","source":"Google Colab"}],"quiz":[{"q":"Which line stores the number 12 in a variable called deals?","options":["deals == 12","12 = deals","deals = 12","let deals be 12"],"answer":2},{"q":"What does this loop do? for x in [1, 2, 3]: print(x)","options":["Prints 1, then 2, then 3","Prints [1,2,3] once","Causes an error","Prints the letter x three times"],"answer":0},{"q":"In pandas, which command loads a CSV file into a DataFrame?","options":["pd.open('data.csv')","pd.read_csv('data.csv')","csv.load('data.csv')","pd.import_csv('data.csv')"],"answer":1}]},{"id":"blockchain-basics","title":"Block by Block","emoji":"⛓️","subject":"Blockchain & crypto fundamentals","track":"mind","quests":[{"day":1,"title":"What even is a blockchain?","task":"Watch Whiteboard Crypto's animated 'What is a Blockchain?' — blocks, hashes and why it's tamper-proof.","minutes":10,"type":"video","url":"https://www.youtube.com/watch?v=kHybf1aC-jE","source":"Whiteboard Crypto (YouTube)"},{"day":2,"title":"How bitcoin really works (3B1B)","task":"Watch 3Blue1Brown's 'But how does bitcoin actually work?' — it's ~26 min, so use 1.25x or split into two sittings.","minutes":18,"type":"video","url":"https://www.youtube.com/watch?v=bBC-nXj3Ng4","source":"3Blue1Brown (YouTube)"},{"day":3,"title":"Wallets, keys & self-custody","task":"Watch the animated explainer on this page — public vs private keys, hot vs cold wallets, seed phrases.","minutes":10,"type":"video","url":"https://whiteboardcrypto.com/what-is-a-cryptocurrency-wallet/","source":"WhiteboardCrypto.com"},{"day":4,"title":"Ethereum & smart contracts","task":"Watch 'Smart contracts - Simply Explained' — how Ethereum runs code, not just coins.","minutes":8,"type":"video","url":"https://www.youtube.com/watch?v=ZE2HxTmxfrI","source":"Simply Explained (YouTube)"},{"day":5,"title":"DeFi: banking without banks","task":"Watch/read Whiteboard Crypto's DeFi explainer — lending, DEXs and yield, minus the middlemen.","minutes":12,"type":"video","url":"https://whiteboardcrypto.com/defi-decentralized-finance/","source":"WhiteboardCrypto.com"},{"day":6,"title":"NFTs in ten minutes","task":"Skim Whiteboard Crypto's NFT explainer — what 'non-fungible' means and why provenance is the point.","minutes":8,"type":"read","url":"https://whiteboardcrypto.com/what-is-a-nft/","source":"WhiteboardCrypto.com"},{"day":7,"title":"Stablecoins: crypto's calm corner","task":"Read/watch the stablecoin explainer — fiat-backed vs crypto-backed vs algorithmic pegs (and how pegs break).","minutes":8,"type":"read","url":"https://whiteboardcrypto.com/what-are-stablecoins/","source":"WhiteboardCrypto.com"},{"day":8,"title":"Boss level: dodge the scams","task":"Watch 'Crypto Scams to Avoid – 10 Tricks Scammers Use' and note the 3 red flags you'd most likely fall for.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=dJA5L4ZUTtU","source":"Whiteboard Crypto (YouTube)"}],"quiz":[{"q":"A blockchain is best described as...","options":["a shared ledger of records linked together with cryptography","a type of bank account","a government database","an email protocol"],"answer":0},{"q":"Your crypto private key...","options":["is safe to share publicly","proves ownership of your funds and must be kept secret","is issued to you by SEBI","resets your bank password"],"answer":1},{"q":"A stablecoin is a crypto token designed to...","options":["double in value every year","hold a steady price by tracking an asset like the US dollar","replace NFTs","mine bitcoin faster"],"answer":1}]},{"id":"fno-basics","title":"The F&O Gauntlet","emoji":"🎢","subject":"Futures & options basics (India)","track":"mind","quests":[{"day":1,"title":"Forwards: the OG derivative","task":"Read how a simple forward agreement between two parties works — the ancestor of all F&O.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/background-forwards-market/","source":"Zerodha Varsity"},{"day":2,"title":"Futures: forwards, upgraded","task":"Read how exchanges standardised forwards into futures contracts (lot size, expiry, counterparty risk).","minutes":15,"type":"read","url":"https://zerodha.com/varsity/chapter/introducing-futures-contract/","source":"Zerodha Varsity"},{"day":3,"title":"Anatomy of a futures trade","task":"Walk through a real Nifty-era futures trade example end to end — entry, lot, expiry, exit.","minutes":15,"type":"read","url":"https://zerodha.com/varsity/chapter/futures-trade/","source":"Zerodha Varsity"},{"day":4,"title":"Leverage: profits & losses, amplified","task":"Read the leverage & payoff chapter and sketch the linear payoff of a long future in your notes.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/leverage-payoff/","source":"Zerodha Varsity"},{"day":5,"title":"Margins & mark-to-market","task":"Read how SPAN margin and daily M2M work — why losses are debited from your account every evening.","minutes":15,"type":"read","url":"https://zerodha.com/varsity/chapter/margin-m2m/","source":"Zerodha Varsity"},{"day":6,"title":"Call options: the right to buy","task":"Read Call Option Basics — right vs obligation, strike, premium, with Varsity's land-deal analogy.","minutes":15,"type":"read","url":"https://zerodha.com/varsity/chapter/call-option-basics/","source":"Zerodha Varsity"},{"day":7,"title":"Put options: the right to sell","task":"Read the put option buying chapter — how you profit if the market falls, losing only the premium.","minutes":12,"type":"read","url":"https://zerodha.com/varsity/chapter/the-put-option-buying/","source":"Zerodha Varsity"},{"day":8,"title":"Reality check: SEBI's 93% study","task":"Read SEBI's press release: 93% of retail F&O traders lost ₹1.8 lakh crore in 3 years — decide what F&O is (and isn't) for you.","minutes":10,"type":"read","url":"https://www.sebi.gov.in/media-and-notifications/press-releases/sep-2024/updated-sebi-study-reveals-93-of-individual-traders-incurred-losses-in-equity-fando-between-fy22-and-fy24-aggregate-losses-exceed-1-8-lakh-crores-over-three-years_86906.html","source":"SEBI"}],"quiz":[{"q":"A futures contract is best described as...","options":["an agreement to buy/sell an asset at a preset price on a future date","a type of mutual fund","a loan from your broker","a stock dividend"],"answer":0},{"q":"Buying a call option gives you...","options":["the obligation to sell the stock","the right (not obligation) to buy at the strike price","ownership of the company","a guaranteed profit"],"answer":1},{"q":"SEBI's 2024 study found roughly what share of individual F&O traders lost money?","options":["About 10%","About 50%","About 70%","About 93%"],"answer":3}]},{"id":"revops-data","title":"Data Power-Up","emoji":"📊","subject":"Data skills for RevOps","track":"mind","quests":[{"day":1,"title":"Lookup Legends: XLOOKUP","task":"Watch Leila Gharani's XLOOKUP video, then recreate one lookup on any spreadsheet you own.","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=xnLvEhXWSas","source":"Leila Gharani"},{"day":2,"title":"Pivot Table Speedrun","task":"Watch Chandoo's 10-min pivot tables tutorial and build one pivot (e.g., revenue by region).","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=aofsdpjvK7w","source":"Chandoo"},{"day":3,"title":"SQL Gate 1: SELECT","task":"Do SQLBolt Lesson 1 (SELECT queries) right in your browser — no setup needed.","minutes":12,"type":"practice","url":"https://sqlbolt.com/lesson/select_queries_introduction","source":"SQLBolt"},{"day":4,"title":"SQL Gate 2: WHERE Filters","task":"Do SQLBolt Lessons 2-3 (queries with constraints) — filter rows like a pro.","minutes":14,"type":"practice","url":"https://sqlbolt.com/lesson/select_queries_with_constraints","source":"SQLBolt"},{"day":5,"title":"SQL Gate 3: JOIN Tables","task":"Do SQLBolt Lesson 6 (multi-table queries with JOINs) — combine deals with accounts.","minutes":15,"type":"practice","url":"https://sqlbolt.com/lesson/select_queries_with_joins","source":"SQLBolt"},{"day":6,"title":"Meet R, the Other Wizard","task":"Watch IBM's 'R vs Python' to learn when analysts pick R, then skim the free R4DS book intro at r4ds.had.co.nz.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=rMT8NaDcIq0","source":"IBM Technology"},{"day":7,"title":"Dashboard Forge: Looker","task":"Watch MeasureSchool's Looker Studio beginner course up to minute 15; connect a Google Sheet as data.","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=-LNc1IvrC20","source":"MeasureSchool"},{"day":8,"title":"CRM Hygiene Ritual","task":"Read Cognism's CRM data hygiene checklist and note 3 cleanups to run on your own CRM.","minutes":12,"type":"read","url":"https://www.cognism.com/blog/data-hygiene","source":"Cognism"}],"quiz":[{"q":"In SQL, which keyword filters rows so you only get deals over 50,000?","options":["SELECT","JOIN","ORDER BY","WHERE"],"answer":3},{"q":"What is a pivot table best used for?","options":["Sending automated emails","Quickly summarizing data by categories (e.g., revenue per region)","Changing cell colors","Backing up a spreadsheet"],"answer":1},{"q":"One advantage of XLOOKUP over classic VLOOKUP is:","options":["It only works on numbers","It requires the lookup column to be first","It can look left or right of the lookup column","It is only available in Google Sheets"],"answer":2}]},{"id":"cert-sprint","title":"Cert Sprint: RevOps","emoji":"🏅","subject":"HubSpot RevOps Certification","track":"mind","quests":[{"day":1,"title":"Enroll & Begin the Trial","task":"Create a free HubSpot Academy account, enroll in the Revenue Operations Certification, watch video 1 of 'Introduction to RevOps' (alternates: Google Analytics cert on Skillshop, Salesforce Trailhead).","minutes":25,"type":"course","url":"https://academy.hubspot.com/courses/revenue-operations","source":"HubSpot Academy"},{"day":2,"title":"RevOps Origins, Part 2","task":"Finish videos 2-3 of 'Introduction to Revenue Operations (RevOps)' (48-min lesson).","minutes":25,"type":"course","url":"https://academy.hubspot.com/lessons/introduction-to-revenue-operations-revops","source":"HubSpot Academy"},{"day":3,"title":"Quiz Gate 1","task":"Take the 'Introduction to RevOps' lesson quiz, then write 3 takeaways in your notes.","minutes":20,"type":"course","url":"https://academy.hubspot.com/lessons/introduction-to-revenue-operations-revops","source":"HubSpot Academy"},{"day":4,"title":"Funnels, Flywheels, Bow-Ties","task":"Start 'Implementing a Revenue Operations Strategy': watch videos 1-2 on data models.","minutes":25,"type":"course","url":"https://academy.hubspot.com/lessons/implementing-a-revenue-operations-strategy","source":"HubSpot Academy"},{"day":5,"title":"KPIs & Foundations","task":"Finish 'Implementing a Revenue Operations Strategy': videos 3-4 (KPIs, lifecycle stages, handoffs).","minutes":25,"type":"course","url":"https://academy.hubspot.com/lessons/implementing-a-revenue-operations-strategy","source":"HubSpot Academy"},{"day":6,"title":"Three Pillars in HubSpot","task":"Start 'Implementing a Revenue Ops Strategy in HubSpot': watch videos 1-2 (process, platform, people).","minutes":25,"type":"course","url":"https://academy.hubspot.com/lessons/implementing-a-revenue-ops-strategy-in-hubspot","source":"HubSpot Academy"},{"day":7,"title":"Tooling Up + Quiz Gate 2","task":"Finish the HubSpot-implementation lesson's final video and pass its quiz.","minutes":20,"type":"course","url":"https://academy.hubspot.com/lessons/implementing-a-revenue-ops-strategy-in-hubspot","source":"HubSpot Academy"},{"day":8,"title":"Evaluate & Iterate","task":"Complete 'Evaluating and Iterating Your RevOps Strategy' (24 min: 3 videos + quiz).","minutes":25,"type":"course","url":"https://academy.hubspot.com/lessons/evaluating-and-iterating-your-revops-strategy","source":"HubSpot Academy"},{"day":9,"title":"Revision Raid","task":"Review your notes and every lesson quiz; re-watch any topic that still feels shaky.","minutes":25,"type":"practice","url":"https://academy.hubspot.com/courses/revenue-operations","source":"HubSpot Academy"},{"day":10,"title":"Final Boss: The Exam","task":"Take the Revenue Operations Certification exam from the course page — earn your badge!","minutes":25,"type":"course","url":"https://academy.hubspot.com/courses/revenue-operations","source":"HubSpot Academy"}],"quiz":[{"q":"Revenue operations (RevOps) aligns which teams around revenue?","options":["Marketing, sales, and customer service/success","Finance, legal, and HR","Engineering and design","Only the sales team"],"answer":0},{"q":"Which model shows the full customer journey, including what happens after the deal closes?","options":["The pyramid model","The waterfall model","The ladder model","The bow-tie model"],"answer":3},{"q":"What is a KPI?","options":["A type of CRM software","A measurable value that tracks progress toward a business goal","A kind of sales contract","A HubSpot pricing tier"],"answer":1}]},{"id":"ukulele-kickstart","title":"Uke Can Do It","emoji":"🌺","subject":"Ukulele","track":"soul","quests":[{"day":1,"title":"Set Up Your Uke Zone","task":"Watch Day 1 of Bernadette's 30 Day Uke Course and set up your practice spot with uke, tuner and phone stand.","minutes":10,"type":"video","url":"https://www.youtube.com/watch?v=yBSHVqtEnC8","source":"Bernadette Teaches Music"},{"day":2,"title":"Know Your Instrument","task":"Learn every part of the ukulele (body, neck, frets, nut, bridge) and quiz yourself at the end of the video.","minutes":8,"type":"video","url":"https://www.youtube.com/watch?v=d4TkFn5jz-A","source":"Bernadette Teaches Music"},{"day":3,"title":"Get in Tune","task":"Tune your uke to G-C-E-A with a clip-on tuner following along, then re-tune from scratch once more.","minutes":10,"type":"video","url":"https://www.youtube.com/watch?v=9ESYlESDJ90","source":"Bernadette Teaches Music"},{"day":4,"title":"First Lesson: Hold It & Play C","task":"Take your first proper lesson: posture, fretting-hand position, and your one-finger C chord.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=MVqxKEaQHM0","source":"Bernadette Teaches Music"},{"day":5,"title":"Play Uke in 5 Minutes Flat","task":"Do Ukulele Underground's quick-start lesson and strum C and Am in time before the day ends.","minutes":8,"type":"course","url":"https://ukuleleunderground.com/courses/first-ukulele-course/learn-to-play-the-ukulele-in-5-minutes/","source":"Ukulele Underground"},{"day":6,"title":"Chord Unlock: C & Am","task":"Do Lesson 2 of the 30 Day Uke Challenge playlist, drilling clean C and Am chords with 4 down-strums each.","minutes":12,"type":"course","url":"https://www.youtube.com/playlist?list=PLJFa3EaocfZncpdhCRBCF302yIHnaRxOq","source":"Bernadette Teaches Music"},{"day":7,"title":"Chord Unlock: F & G","task":"Do Lessons 3-4 of the 30 Day Uke Challenge playlist to add F and G, strumming 4 counts on each chord.","minutes":12,"type":"course","url":"https://www.youtube.com/playlist?list=PLJFa3EaocfZncpdhCRBCF302yIHnaRxOq","source":"Bernadette Teaches Music"},{"day":8,"title":"Strum Like You Mean It","task":"Learn the down-up strum with your pointer finger, then loop d-d-u-u-d-u on a C chord for 3 minutes.","minutes":10,"type":"course","url":"https://ukuleleunderground.com/courses/first-ukulele-course/how-to-strum-your-ukulele/","source":"Ukulele Underground"},{"day":9,"title":"Chord-Change Bootcamp","task":"Do Lesson 5 of the 30 Day Uke Challenge playlist, then count how many clean C-Am-F-G loops you manage in one minute.","minutes":10,"type":"practice","url":"https://www.youtube.com/playlist?list=PLJFa3EaocfZncpdhCRBCF302yIHnaRxOq","source":"Bernadette Teaches Music"},{"day":10,"title":"Daily Warm-Up Ritual","task":"Follow Bernadette's everyday warm-up routine and bookmark it as the start of every future session.","minutes":10,"type":"practice","url":"https://www.youtube.com/watch?v=2KihbwTaBfw","source":"Bernadette Teaches Music"},{"day":11,"title":"First Song: You Are My Sunshine","task":"Learn and play You Are My Sunshine all the way through, singing along on the chorus.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=GppCKaoSFBQ","source":"The Ukulele Teacher"},{"day":12,"title":"Mini-Concert Day","task":"Pick two easy songs from this play-along video and perform them back-to-back for someone (or your phone camera).","minutes":15,"type":"practice","url":"https://www.youtube.com/watch?v=aBW160eIgvg","source":"Bernadette Teaches Music"}],"quiz":[{"q":"Which ukulele chord needs just one finger?","options":["C","F","D","B"],"answer":0},{"q":"What is standard ukulele tuning, from 4th string to 1st?","options":["E-A-D-G","G-C-E-A","D-G-B-E","A-D-F-B"],"answer":1},{"q":"In a strum pattern written d-d-u-u-d-u, what does 'u' mean?","options":["Down-strum","Mute the strings","Up-strum","Slide your finger"],"answer":2}]},{"id":"asl-level1","title":"Hands That Speak","emoji":"🤟","subject":"American Sign Language","track":"soul","quests":[{"day":1,"title":"The Alphabet in Your Hands","task":"Learn the 26 ASL fingerspelling handshapes (A–Z) from Dr. Bill's fingerspelling page, slowly copying each letter with your dominant hand.","minutes":12,"type":"read","url":"https://www.lifeprint.com/asl101/fingerspelling/fingerspelling.htm","source":"Lifeprint.com (Dr. Bill Vicars)"},{"day":2,"title":"Fingerspelling Bootcamp","task":"Drill receptive fingerspelling on Dr. Bill's practice site: run short-word quizzes at slow speed until you correctly catch 5 words in a row.","minutes":10,"type":"practice","url":"https://asl.ms/","source":"asl.ms (Dr. Bill Vicars)"},{"day":3,"title":"Count On Me: Numbers 1–10","task":"Learn to sign numbers 1–10 from Dr. Bill's numbers page, then sign your phone number and today's date without peeking.","minutes":8,"type":"read","url":"https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm","source":"Lifeprint.com (Dr. Bill Vicars)"},{"day":4,"title":"First Signs & Greetings","task":"From the '100 First Signs' page, learn HELLO, THANK-YOU, NAME and other everyday greeting signs — then greet someone (or your mirror) in ASL.","minutes":12,"type":"read","url":"https://www.lifeprint.com/asl101/pages-layout/concepts.htm","source":"Lifeprint.com (Dr. Bill Vicars)"},{"day":5,"title":"Class Is In: ASL Lesson 01","task":"Watch the first 15 minutes of Dr. Bill's 'ASL Lesson 01' video and sign along with every word and phrase he models.","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=k9cFqNYlV1A","source":"Bill Vicars (YouTube)"},{"day":6,"title":"Lesson 01: Make It Stick","task":"Work through the ASL University Lesson 1 page: review the core sign list and practice asking names and signing NICE MEET-YOU.","minutes":12,"type":"course","url":"https://www.lifeprint.com/asl101/lessons/lesson01.htm","source":"Lifeprint ASL University"},{"day":7,"title":"Level Up: ASL Lesson 02","task":"Open Bill Vicars' official 'ASL 1' playlist, pick the ASL Lesson 02 video, and watch the first 15 minutes copying each family sign.","minutes":15,"type":"video","url":"https://www.youtube.com/playlist?list=PL6akqFwEeSphJ6rd50AtRBKNGracfavCi","source":"Bill Vicars (YouTube)"},{"day":8,"title":"Lesson 02: Family Matters","task":"Study the Lesson 2 page — family signs (MOM, DAD, SISTER...) and grammar notes — then answer 5 of its practice questions in sign.","minutes":12,"type":"course","url":"https://www.lifeprint.com/asl101/lessons/lesson02.htm","source":"Lifeprint ASL University"},{"day":9,"title":"Your Face Is Grammar","task":"Read how facial expressions carry ASL grammar — raised brows for yes/no questions, furrowed brows for WH-questions — and drill both in a mirror.","minutes":8,"type":"read","url":"https://www.lifeprint.com/asl101/pages-layout/facialexpressions.htm","source":"Lifeprint.com (Dr. Bill Vicars)"},{"day":10,"title":"Boss Level: Review With Bill","task":"Do Dr. Bill's fingerspelling practice + Lesson 01 & 02 vocabulary review video, keeping score of how many signs and words you catch.","minutes":15,"type":"practice","url":"https://www.youtube.com/watch?v=3c0xMpTgTT4","source":"Bill Vicars (YouTube)"}],"quiz":[{"q":"To ask a yes/no question in ASL (like 'DEAF YOU?'), your eyebrows should be:","options":["Furrowed down","Raised up","Relaxed with no expression","It doesn't matter"],"answer":1},{"q":"Fingerspelling is mainly used in ASL to:","options":["Spell out names and words that don't have a sign","Count from 1 to 10","Show past tense","Replace facial expressions"],"answer":0},{"q":"The ASL phrase 'NICE MEET-YOU' means:","options":["See you later","Good night","Nice to meet you","How are you?"],"answer":2}]},{"id":"music-theory","title":"Theory Craft","emoji":"🎼","subject":"Music Theory","track":"soul","quests":[{"day":1,"title":"What Even Is a Note?","task":"Watch Andrew Huang's theory crash course up to minute 9: pitches, the A-G musical alphabet and octaves.","minutes":10,"type":"video","url":"https://www.youtube.com/watch?v=rgaTLrZGlk0","source":"Andrew Huang"},{"day":2,"title":"Read the Staff","task":"Do the interactive lesson 'The Staff, Clefs, and Ledger Lines' and name 5 notes on the treble staff.","minutes":10,"type":"read","url":"https://www.musictheory.net/lessons/10","source":"musictheory.net"},{"day":3,"title":"Rhythm: Note Values","task":"Do the 'Note Duration' lesson and clap whole, half, quarter and eighth notes while counting aloud.","minutes":10,"type":"read","url":"https://www.musictheory.net/lessons/11","source":"musictheory.net"},{"day":4,"title":"Measures & Time Signatures","task":"Do the 'Measures and Time Signature' lesson, then tap 4/4 and 3/4 along to any song you like.","minutes":10,"type":"read","url":"https://www.musictheory.net/lessons/12","source":"musictheory.net"},{"day":5,"title":"The Major Scale Formula","task":"Do 'The Major Scale' lesson and write out the W-W-H-W-W-W-H pattern starting from C.","minutes":12,"type":"read","url":"https://www.musictheory.net/lessons/21","source":"musictheory.net"},{"day":6,"title":"Intervals: Musical Distance","task":"Do the 'Generic Intervals' lesson, then continue into 'Specific Intervals' if you have time.","minutes":12,"type":"read","url":"https://www.musictheory.net/lessons/30","source":"musictheory.net"},{"day":7,"title":"Build Your First Chords","task":"Do 'Introduction to Chords' and spell out a C major (C-E-G) and A minor (A-C-E) triad yourself.","minutes":10,"type":"read","url":"https://www.musictheory.net/lessons/40","source":"musictheory.net"},{"day":8,"title":"Theory Speedrun, Part 2","task":"Watch Andrew Huang from minute 9 to about minute 20: scales and chords in real musical action.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=rgaTLrZGlk0","source":"Andrew Huang"},{"day":9,"title":"Keys & the Circle of Fifths","task":"Watch Michael New's circle of fifths lesson and sketch the circle from memory afterwards.","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=d1aJ6HixSe0","source":"Michael New"},{"day":10,"title":"Train Your Ears","task":"Try 10 minutes of free interval and ear-training exercises; note which interval fools you most.","minutes":10,"type":"practice","url":"https://tonesavvy.com/music-practice-exercises/","source":"ToneSavvy"}],"quiz":[{"q":"How many letter names does the musical alphabet use?","options":["5","12","7","8"],"answer":2},{"q":"What is the step pattern of a major scale?","options":["W-W-H-W-W-W-H","W-H-W-H-W-H-W","H-W-W-W-H-W-W","W-W-W-H-W-W-H"],"answer":0},{"q":"A basic major or minor triad contains how many different notes?","options":["2","3","4","7"],"answer":1}]},{"id":"carnatic-vocal","title":"Sa Pa Sa: Voice Quest","emoji":"🎤","subject":"Carnatic Vocal","track":"soul","quests":[{"day":1,"title":"Welcome to Carnatic Music","task":"Watch VoxGuru's introduction to Carnatic music and note the words sruti, swara and tala.","minutes":10,"type":"video","url":"https://www.youtube.com/watch?v=ZnObqYfb-0M","source":"VoxGuru (Pratibha Sarathy)"},{"day":2,"title":"Find Your Sruti","task":"Watch Singing Basics Ep 1 and find your comfortable sruti using a tanpura/sruti box app, then hum Sa on it for 2 minutes.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=3N2M5rUaG3M","source":"VoxGuru (Pratibha Sarathy)"},{"day":3,"title":"Meet the 7 Swaras","task":"Watch Singing Basics Ep 3 on the 7 notes and sing Sa Ri Ga Ma Pa Da Ni Sa slowly along with the video.","minutes":10,"type":"video","url":"https://www.youtube.com/watch?v=nQA3ACRRQVs","source":"VoxGuru (Pratibha Sarathy)"},{"day":4,"title":"Sa-Pa-Sa: Lock Your Pitch","task":"Follow VoxGuru's sruti-and-laya practice and hold long Sa-Pa-Sa alignments against the drone without wobbling.","minutes":10,"type":"practice","url":"https://www.youtube.com/watch?v=_iozLcjExmg","source":"VoxGuru (Pratibha Sarathy)"},{"day":5,"title":"Sarali Varisai 1","task":"Do Lesson 1 of the Sarali Varisai playlist, singing Sarali Varisai 1 with the drone in 3 speeds if you can.","minutes":15,"type":"course","url":"https://www.youtube.com/playlist?list=PLNjUwcNCgNvBm_ca1sHgU_LNMY46TKRia","source":"Learn Carnatic Music (YouTube)"},{"day":6,"title":"Sarali Varisai 2","task":"Do Lesson 2 of the Sarali Varisai playlist and repeat yesterday's exercise once as revision first.","minutes":12,"type":"course","url":"https://www.youtube.com/playlist?list=PLNjUwcNCgNvBm_ca1sHgU_LNMY46TKRia","source":"Learn Carnatic Music (YouTube)"},{"day":7,"title":"Adi Tala: Clap the Cycle","task":"Watch VoxGuru's talas video and practice the 8-beat Adi tala: clap-pinky-ring-middle, clap-turn, clap-turn.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=XcMqTycAizA","source":"VoxGuru (Pratibha Sarathy)"},{"day":8,"title":"Sarali 3, Now With Tala","task":"Do Lesson 3 of the Sarali Varisai playlist while keeping Adi tala with your right hand as you sing.","minutes":15,"type":"practice","url":"https://www.youtube.com/playlist?list=PLNjUwcNCgNvBm_ca1sHgU_LNMY46TKRia","source":"Learn Carnatic Music (YouTube)"},{"day":9,"title":"Janta Varisai Unlocked","task":"Watch the Janta Varisai introduction and learn Janta 1, feeling the stress on each doubled swara.","minutes":15,"type":"video","url":"https://www.youtube.com/watch?v=EvuVIvTHwUo","source":"Gaayak (Vijayalakshmi Venkataraman)"},{"day":10,"title":"Daily Voice Culture Ritual","task":"Do VoxGuru's 3-minute daily warmup, then sing Sarali 1-3 from memory — this combo is your daily riyaz.","minutes":12,"type":"practice","url":"https://www.youtube.com/watch?v=bir_YAUfOCQ","source":"VoxGuru (Pratibha Sarathy)"}],"quiz":[{"q":"What is 'sruti' in Carnatic music?","options":["The rhythm cycle you clap","Your chosen reference pitch, held by the drone","A fast melodic ornament","The final note of a song"],"answer":1},{"q":"How many beats (aksharas) are in one cycle of Adi tala?","options":["6","7","8","16"],"answer":2},{"q":"Which exercises do Carnatic beginners learn first?","options":["Alankaras","Geethams","Sarali Varisai","Varnams"],"answer":2}]},{"id":"guitar-first-steps","title":"Six-String Sidequest","emoji":"🎸","subject":"Acoustic Guitar","track":"soul","quests":[{"day":1,"title":"Meet Your Guitar","task":"Open JustinGuitar Grade 1 Module 1 (Beginner 1: First Steps) and do Lesson 1: guitar anatomy, posture and how to hold a pick.","minutes":10,"type":"course","url":"https://www.justinguitar.com/modules/beginner-1-first-steps","source":"JustinGuitar"},{"day":2,"title":"Tune Up Like a Pro","task":"Learn to tune E-A-D-G-B-E with a tuner or app, then tune your guitar twice from scratch.","minutes":10,"type":"video","url":"https://www.justinguitar.com/guitar-lessons/how-to-tune-a-guitar-for-beginners-b1-101","source":"JustinGuitar"},{"day":3,"title":"The D Chord","task":"Learn the D chord, check every string rings clean, and place-strum-repeat it 10 times.","minutes":12,"type":"video","url":"https://www.justinguitar.com/guitar-lessons/how-to-play-the-d-chord-b1-105","source":"JustinGuitar"},{"day":4,"title":"The A Chord","task":"Learn the A chord, then slowly swap between A and D four times, strumming once per chord.","minutes":12,"type":"video","url":"https://www.justinguitar.com/guitar-lessons/how-to-play-the-a-chord-b1-108","source":"JustinGuitar"},{"day":5,"title":"Anchor Fingers Trick","task":"Learn Justin's anchor-finger trick to make the A-D change smoother and drill it for 5 minutes.","minutes":8,"type":"video","url":"https://www.justinguitar.com/guitar-lessons/how-to-use-anchor-fingers-b1-109","source":"JustinGuitar"},{"day":6,"title":"One Minute Changes","task":"Do the One Minute Changes exercise: count A-to-D changes in 60 seconds and write down your score.","minutes":10,"type":"practice","url":"https://www.justinguitar.com/guitar-lessons/one-minute-changes-exercise-b1-110","source":"JustinGuitar"},{"day":7,"title":"Bars & Strumming on 1","task":"Learn what bars are and strum on beat 1 while counting 1-2-3-4 aloud over an A-D loop.","minutes":10,"type":"video","url":"https://www.justinguitar.com/guitar-lessons/bars-strumming-on-1-b1-111","source":"JustinGuitar"},{"day":8,"title":"Your First 2-Chord Songs","task":"Play along with Justin's super easy 2-chord songs using A and D, keeping the count steady.","minutes":15,"type":"video","url":"https://www.justinguitar.com/guitar-lessons/super-easy-2-chord-songs-b1-114","source":"JustinGuitar"},{"day":9,"title":"The E Chord","task":"Learn the E chord from Module 2 and run one-minute changes between E and A.","minutes":10,"type":"video","url":"https://www.justinguitar.com/guitar-lessons/how-to-play-the-e-chord-b1-201","source":"JustinGuitar"},{"day":10,"title":"Build Your Practice Routine","task":"Set up Justin's Module 1 practice routine and run it once end-to-end today.","minutes":15,"type":"practice","url":"https://www.justinguitar.com/guitar-lessons/module-1-practice-routine-b1-116","source":"JustinGuitar"}],"quiz":[{"q":"What do you do in JustinGuitar's 'One Minute Changes' exercise?","options":["Strum one chord for a minute","Switch between two chords as many times as you can in 60 seconds","Tune the guitar in under a minute","Play a one-minute solo"],"answer":1},{"q":"Which two chords does JustinGuitar Grade 1 Module 1 teach first?","options":["A and D","C and G","E and F","B and E"],"answer":0},{"q":"On guitar, string 1 is which string?","options":["The thickest string","The thinnest string","The middle string","The lowest-sounding string"],"answer":1}]},{"id":"harmonica-basics","title":"Tiny Harp, Big Blues","emoji":"🚂","subject":"Harmonica","track":"soul","quests":[{"day":1,"title":"Hold Your Harp Right","task":"Learn the proper cup grip for your 10-hole C harmonica with Tomlin's lesson, numbers facing up.","minutes":8,"type":"course","url":"https://www.tomlinharmonicalessons.com/how-to-hold-the-harmonica/","source":"Tomlin Harmonica Lessons"},{"day":2,"title":"First Breaths, First Sounds","task":"Follow Mitch Grainger's Lesson 1 and make relaxed blow and draw sounds, breathing from your belly.","minutes":10,"type":"video","url":"https://www.youtube.com/watch?v=ddM5RlWSJ4E","source":"Mitch Grainger"},{"day":3,"title":"Single Notes: Lip Pursing","task":"Use Liam Ward's lesson to pucker down to one clean hole — aim for a pure single note on hole 4 blow.","minutes":12,"type":"course","url":"https://www.learntheharmonica.com/post/clean-single-notes-harmonica-lesson-beginners","source":"LearnTheHarmonica (Liam Ward)"},{"day":4,"title":"Single-Note Gym with JP","task":"Start JP Allen's free beginner lessons and drill single notes up and down holes 4-5-6 slowly.","minutes":10,"type":"course","url":"https://www.harmonica.com/lessons/","source":"Harmonica.com (JP Allen)"},{"day":5,"title":"First Melody: Ode to Joy","task":"Learn Ode to Joy from the tab and video, one phrase at a time, until you can play it through.","minutes":15,"type":"course","url":"https://www.learntheharmonica.com/post/ode-to-joy-from-beethoven-s-ninth-symphony-harmonica-lesson-and-tabs","source":"LearnTheHarmonica (Liam Ward)"},{"day":6,"title":"Chug Like a Train","task":"Learn your first chugging train rhythm and keep it steady for 60 seconds without stopping.","minutes":12,"type":"course","url":"https://www.learntheharmonica.com/post/harmonica-chugging-beginner-lesson","source":"LearnTheHarmonica (Liam Ward)"},{"day":7,"title":"Ride the Blues Train","task":"Play along with Mitch Grainger's Blues Harmonica Train, speeding up and slowing down like a real engine.","minutes":10,"type":"practice","url":"https://www.youtube.com/watch?v=_Yo1UHXdIj8","source":"Mitch Grainger"},{"day":8,"title":"Bending: A Sneak Peek","task":"Watch Mitch's bending lesson to understand how draw bends work — concept only, no pressure to nail it yet.","minutes":12,"type":"video","url":"https://www.youtube.com/watch?v=JtK2Mw8B_wY","source":"Mitch Grainger"}],"quiz":[{"q":"Which harmonica is best for a complete beginner?","options":["A 12-hole chromatic in G","A 10-hole diatonic in the key of C","A tremolo harmonica in A","A bass harmonica"],"answer":1},{"q":"Lip pursing (puckering) helps you do what?","options":["Play louder chords","Tune the harmonica","Play one clean hole at a time","Bend notes automatically"],"answer":2},{"q":"How do you sound a 'draw' note on harmonica?","options":["Blow air out","Breathe air in","Tap the cover plates","Cup your hands tighter"],"answer":1}]},{"id":"language-launchpad","title":"Launchpad: Spanish from Zero","emoji":"🚀","subject":"Spanish","track":"soul","quests":[{"day":1,"title":"You Already Speak Spanish","task":"Start Language Transfer's free Complete Spanish: listen to Track 1, pausing to say each answer out loud before the student does — no notes, no memorizing.","minutes":10,"type":"audio","url":"https://www.youtube.com/watch?v=6OZbL91GXGI","source":"Language Transfer (YouTube)"},{"day":2,"title":"The Cognate Cheat Code","task":"Listen to Complete Spanish Track 2; pause at every question and build the Spanish word or sentence aloud before Mihalis reveals it.","minutes":10,"type":"audio","url":"https://www.youtube.com/watch?v=qP8YV5Dh250","source":"Language Transfer (YouTube)"},{"day":3,"title":"Track 3: Building Momentum","task":"Listen to Complete Spanish Track 3, thinking out each answer aloud — speed doesn't matter, working it out does.","minutes":10,"type":"audio","url":"https://www.youtube.com/watch?v=WBGAC6wTcRc","source":"Language Transfer (YouTube)"},{"day":4,"title":"Track 4: Sentence Forge","task":"Listen to Complete Spanish Track 4 and say every answer out loud; replay any exchange you missed before moving on.","minutes":10,"type":"audio","url":"https://www.youtube.com/watch?v=z-PlstP09ek","source":"Language Transfer (YouTube)"},{"day":5,"title":"Checkpoint: Track 5","task":"Listen to Complete Spanish Track 5, pausing to answer aloud — then recall 3 things you can now say that you couldn't on Day 1.","minutes":10,"type":"audio","url":"https://www.youtube.com/watch?v=ZXJW3iIFxpM","source":"Language Transfer (YouTube)"},{"day":6,"title":"Track 6: Verb Power-Up","task":"Listen to Complete Spanish Track 6, answering aloud before the student on the recording every single time.","minutes":10,"type":"audio","url":"https://www.youtube.com/watch?v=BoIOy-k82cM","source":"Language Transfer (YouTube)"},{"day":7,"title":"Track 7: Flow State","task":"Listen to Complete Spanish Track 7; try answering with your eyes closed to build pure listening-and-thinking flow.","minutes":10,"type":"audio","url":"https://www.youtube.com/watch?v=t7hyqp3mfdw","source":"Language Transfer (YouTube)"},{"day":8,"title":"Track 8: Combo Streak","task":"Listen to Complete Spanish Track 8 and keep a streak count of questions you answer correctly aloud before the student does.","minutes":10,"type":"audio","url":"https://www.youtube.com/watch?v=RqT515476Mc","source":"Language Transfer (YouTube)"},{"day":9,"title":"Track 9: Boss Run","task":"Listen to Complete Spanish Track 9, then close by saying 5 full Spanish sentences of your own out loud from everything so far.","minutes":12,"type":"audio","url":"https://www.youtube.com/watch?v=xh-LtZuh0mc","source":"Language Transfer (YouTube)"},{"day":10,"title":"Choose Your Path","task":"Pick your next move on the Language Transfer courses page: continue Complete Spanish (Tracks 10–90), add a 5-min daily Duolingo habit, or swap this arc's language — French, Kannada or Japanese swaps are easy to set up.","minutes":5,"type":"read","url":"https://www.languagetransfer.org/courses","source":"languagetransfer.org"}],"quiz":[{"q":"Complete Spanish's first shortcut: English words ending in '-tion' (like invitation) usually become Spanish words ending in:","options":["-dad","-ción","-mente","-ando"],"answer":1},{"q":"In your first Complete Spanish tracks you learn that 'quiero' means:","options":["They eat","You have","We go","I want"],"answer":3},{"q":"The Language Transfer 'Thinking Method' asks you to:","options":["Pause, work out the answer, and say it aloud","Memorize vocabulary lists every day","Write down every sentence","Skip any track that feels hard"],"answer":0}]},{"id":"beatbox-basics","title":"Boots & Cats Bootcamp","emoji":"🥁","subject":"Beatboxing","track":"soul","quests":[{"day":1,"title":"Kick Drum {B}","task":"Watch Part 1 of this basics video and drill the {B} kick — a punchy lip pop, no voice — 20 times.","minutes":8,"type":"video","url":"https://www.youtube.com/watch?v=O9S4eE0Xlso","source":"Chonkybeatz"},{"day":2,"title":"Hi-Hat {t}","task":"Rewatch the hi-hat section of the same video and alternate B t B t slowly, keeping the t crisp.","minutes":8,"type":"video","url":"https://www.youtube.com/watch?v=O9S4eE0Xlso","source":"Chonkybeatz"},{"day":3,"title":"K-Snare {K}","task":"Learn the K snare from the snare section of the video, then loop B t K t at a slow, steady tempo.","minutes":8,"type":"video","url":"https://www.youtube.com/watch?v=O9S4eE0Xlso","source":"Chonkybeatz"},{"day":4,"title":"Boots and Cats!","task":"Learn the classic 'boots and cats' phrase and repeat it until it stops being words and becomes a beat.","minutes":8,"type":"video","url":"https://www.youtube.com/watch?v=63iofV9wL-o","source":"Trey Kaiser"},{"day":5,"title":"Breathe While You Beat","task":"Learn to sneak breaths inside your pattern with Subsonic's 3-minute tutorial, then loop your beat for a full minute nonstop.","minutes":8,"type":"practice","url":"https://www.youtube.com/watch?v=90DesmMdidI","source":"Subsonic Beatbox Tutorials"},{"day":6,"title":"Your First Routine","task":"Pick 2 new sounds from 80Fitz's sound arsenal lesson and build a 4-bar routine around B t K t — then record it.","minutes":12,"type":"read","url":"https://www.humanbeatbox.com/lessons/80-fitz-build-your-basic-sound-arsenal/","source":"HUMAN BEATBOX (80Fitz)"}],"quiz":[{"q":"Which sound stands for the kick drum in beatbox notation?","options":["{B}","{K}","{t}","{S}"],"answer":0},{"q":"In the phrase 'boots and cats', which word makes the snare sound?","options":["boots","and","cats","none of them"],"answer":2},{"q":"The {t} sound imitates which part of the drum kit?","options":["Kick drum","Hi-hat","Snare drum","Tom-tom"],"answer":1}]}],"daily_intel":[{"title":"Finshots Daily","url":"https://finshots.in/","minutes":5,"note":"One Indian business/finance story a day, explained simply in a 3-minute read — arrives by 8 am IST."},{"title":"The Ken","url":"https://the-ken.com/","minutes":10,"note":"One deeply-reported Indian business story every weekday; subscriber newsletters digest the best of it."},{"title":"3 Things (The Indian Express)","url":"https://podcasts.apple.com/in/podcast/3-things/id1406730235","minutes":15,"note":"India's daily news podcast — three stories that matter, ideal for the commute."},{"title":"HBR IdeaCast","url":"https://hbr.org/2018/01/podcast-ideacast","minutes":25,"note":"Harvard Business Review's weekly podcast with leading thinkers in business and management."},{"title":"HBR: The Big Idea","url":"https://hbr.org/big-ideas","minutes":15,"note":"HBR's deep-dive article series on one critical business topic at a time — read one piece per sitting."}]};
+const CHECKS = {"ai-foundations":[{"q":"Machine learning is best described as…","options":["Computers following only hand-written rules","Systems that learn patterns from data","A type of robot hardware","A spreadsheet macro"],"answer":1},{"q":"In a neural network, each 'neuron' holds an activation, which is…","options":["A colour","A sound wave","A number showing how strongly it fires","A file on disk"],"answer":2},{"q":"At its core, an LLM like ChatGPT works by…","options":["Searching the live web for answers","Copying from a built-in encyclopedia","Running hidden Excel formulas","Predicting the next word/token from learned patterns"],"answer":3},{"q":"Which is the strongest way to improve a prompt?","options":["Give context, a clear instruction and an example","Keep it to one word","Use ALL CAPS","Be vague so the AI gets creative"],"answer":0},{"q":"A well-built prompt should always start from…","options":["A greeting","The task you want done","Your job title","The model's version number"],"answer":1},{"q":"What makes an AI agent different from a basic chatbot?","options":["It always answers faster","It works without the internet","It can plan steps and use tools toward a goal","It never makes mistakes"],"answer":2},{"q":"A sensible RevOps task to hand an AI agent would be…","options":["Setting everyone's salary","Auto-updating CRM fields from incoming emails","Deciding company strategy alone","Approving legal contracts unreviewed"],"answer":1},{"q":"In Zapier, every Zap is built from…","options":["A trigger followed by one or more actions","A chart and a table","A row and a column","A prompt and a reply"],"answer":0},{"q":"Which of these is a valid Zap TRIGGER?","options":["Formatting a cell","When a new form response arrives","Printing a PDF","Renaming a file manually"],"answer":1},{"q":"RAG improves an AI assistant by…","options":["Making it type faster","Removing the need for prompts","Encrypting your chats","Grounding answers in YOUR documents via retrieval"],"answer":3},{"q":"The smart way to adopt AI tools at work is…","options":["Use every tool at once","Replace your judgment entirely","Pick one or two and verify their outputs","Avoid them until they're perfect"],"answer":2},{"q":"Which is a proper 2-step automation?","options":["New email → add a row to a Google Sheet","Spreadsheet → cooks dinner","CRM → prints cash","PDF → makes coffee"],"answer":0}],"python-basics":[{"q":"Google Colab is…","options":["A paid Windows app","A free notebook that runs Python in the browser","A Python textbook","An Excel plugin"],"answer":1},{"q":"Which line stores the number 12 in a variable called deals?","options":["deals == 12","12 = deals","let deals be 12","deals = 12"],"answer":3},{"q":"What does 'hello'.upper() return?","options":["'HELLO'","'hello'","'Hello'","An error"],"answer":0},{"q":"names.append('Ravi') does what to the list names?","options":["Deletes Ravi","Sorts the list","Adds Ravi to the end","Creates a new file"],"answer":2},{"q":"What does this print? for x in [1, 2, 3]: print(x)","options":["1, then 2, then 3","[1,2,3] once","x three times","An error"],"answer":0},{"q":"Which keyword defines a function in Python?","options":["func","def","function","make"],"answer":1},{"q":"A pandas DataFrame is essentially…","options":["A chart","A loop","A zip file","A 2-D table with rows and columns"],"answer":3},{"q":"df.head() shows you…","options":["The first 5 rows","The last row only","A column's total","A bar chart"],"answer":0},{"q":"Which command loads a CSV into a DataFrame?","options":["pd.open('data.csv')","csv.load('data.csv')","pd.read_csv('data.csv')","pd.import_csv('data.csv')"],"answer":2},{"q":"df.shape tells you…","options":["The file size in MB","How many rows and columns the data has","The column colours","The average of every column"],"answer":1}],"revops-data":[{"q":"One advantage of XLOOKUP over classic VLOOKUP:","options":["It only works on numbers","It needs the lookup column first","It can look both left and right of the lookup column","It works only in Google Sheets"],"answer":2},{"q":"A pivot table is best for…","options":["Quickly summarising data by categories (e.g., revenue per region)","Sending automated emails","Changing cell colours","Backing up files"],"answer":0},{"q":"In SQL, SELECT is used to…","options":["Delete tables","Retrieve columns and rows from a table","Rename the database","Draw charts"],"answer":1},{"q":"Which SQL keyword keeps only deals above 50,000?","options":["ORDER BY","JOIN","SELECT","WHERE"],"answer":3},{"q":"A JOIN lets you…","options":["Combine two tables using a shared key column","Merge two cells","Split a table in half","Password-protect data"],"answer":0},{"q":"Analysts often pick R over Python when the job is mostly…","options":["Building websites","Statistics and data analysis","Mobile apps","Game development"],"answer":1},{"q":"Google Looker Studio is used to…","options":["Write Python scripts","Send invoices","Build live dashboards connected to data like Sheets","Record meetings"],"answer":2},{"q":"Good CRM hygiene means regularly…","options":["Deleting all old deals","Exporting everything to paper","Letting each rep invent their own fields","De-duplicating records and standardising fields"],"answer":3}],"cert-sprint":[{"q":"Revenue Operations (RevOps) aligns which teams around revenue?","options":["Marketing, sales, and customer service/success","Finance, legal and HR","Engineering and design","Only the sales team"],"answer":0},{"q":"The core promise of RevOps is…","options":["Cheaper software licences","More predictable revenue growth through aligned process, platform and people","Fewer meetings forever","Replacing the sales team with AI"],"answer":1},{"q":"RevOps exists mainly to remove ___ between go-to-market teams.","options":["Salaries","Customers","Friction","Software"],"answer":2},{"q":"Which model shows the customer journey INCLUDING what happens after the deal closes?","options":["The pyramid model","The ladder model","The waterfall model","The bow-tie model"],"answer":3},{"q":"A KPI is…","options":["A measurable value that tracks progress toward a goal","A type of CRM","A sales contract","A HubSpot pricing tier"],"answer":0},{"q":"HubSpot's three pillars of a RevOps strategy are…","options":["Price, product, promotion","Process, platform, people","Plan, pitch, profit","Pipeline, PPT, phone"],"answer":1},{"q":"Lifecycle stages in a CRM track…","options":["Employee holidays","Server uptime","Where each contact is in the customer journey","Office locations"],"answer":2},{"q":"'Evaluate and iterate' means you should…","options":["Set the strategy once and never touch it","Change KPIs daily at random","Delete underperforming teams","Review KPIs on a regular cadence and adjust"],"answer":3},{"q":"The best final-exam prep is…","options":["Reviewing your notes and every lesson quiz","Cramming an unrelated course","Skipping the tough modules","Guessing strategically"],"answer":0},{"q":"When you pass the certification exam, you earn…","options":["HubSpot shares","A shareable certification badge","A guaranteed promotion","Free software forever"],"answer":1}],"investing-101":[{"q":"The core reason idle cash loses value over time is…","options":["Bank charges","Inflation eating its purchasing power","SEBI fees","Currency printing errors"],"answer":1},{"q":"Historically, over long periods, equities in India have…","options":["Always fallen","Matched FDs exactly","Beaten FD returns, with more ups and downs","Been illegal for individuals"],"answer":2},{"q":"The primary regulator of India's stock markets is…","options":["RBI","NITI Aayog","IRDAI","SEBI"],"answer":3},{"q":"NSDL and CDSL are…","options":["Depositories that hold your shares in demat form","Stock exchanges","Credit-rating agencies","Mutual fund houses"],"answer":0},{"q":"Before a company ever lists, its early growth money typically comes from…","options":["The stock exchange","Venture capital / private investors","SEBI grants","Retail traders"],"answer":1},{"q":"An IPO is…","options":["A type of mutual fund","A loan from RBI","A company's first sale of shares to the public (primary market)","A dividend payout"],"answer":2},{"q":"In the secondary market, you buy shares from…","options":["The company directly","SEBI","Your bank's vault","Another investor, via the exchange"],"answer":3},{"q":"Owning a share fundamentally means…","options":["Owning a small part of the company","Lending money to the broker","A guaranteed fixed return","A job at the company"],"answer":0},{"q":"Under T+1 settlement, shares you buy reach your demat…","options":["Instantly","One working day after the trade","One month later","Only after you call the broker"],"answer":1},{"q":"The Nifty 50 tracks…","options":["50 gold dealers","India's 50 newest startups","50 large companies listed on the NSE","50 government bonds"],"answer":2},{"q":"A SIP means…","options":["Buying only IPOs","Trading futures daily","Lending to your broker","Investing a fixed amount at regular intervals"],"answer":3},{"q":"A watchlist is…","options":["A shortlist of stocks you track before deciding anything","Stocks you're forced to buy","SEBI's banned list","Your broker's fee card"],"answer":0}],"fno-basics":[{"q":"A forward contract is…","options":["A mutual fund","A private deal to buy/sell an asset at a preset price on a future date","A bank FD","A bonus share"],"answer":1},{"q":"Futures improved on forwards mainly by adding…","options":["Higher taxes","Unlimited profits","Standardised lots, expiry dates and exchange guarantee","Secret pricing"],"answer":2},{"q":"Every futures contract comes with…","options":["A dividend","Free shares","A lifetime duration","A lot size and an expiry date"],"answer":3},{"q":"Leverage in futures means…","options":["Both profits AND losses get amplified","Only profits get bigger","Losses are capped at zero","You can't lose more than ₹100"],"answer":0},{"q":"Mark-to-market (M2M) means…","options":["Prices are frozen till expiry","Daily losses are debited from your account each evening","You pay only at expiry","The exchange absorbs your losses"],"answer":1},{"q":"Buying a call option gives you…","options":["The obligation to sell","Ownership of the company","The right (not obligation) to buy at the strike price","A guaranteed profit"],"answer":2},{"q":"A put option buyer profits when the price falls, and their maximum loss is…","options":["Unlimited","The full stock price","Their annual salary","The premium paid"],"answer":3},{"q":"SEBI's 2024 study found that roughly ___ of individual F&O traders lost money.","options":["93%","50%","25%","10%"],"answer":0}],"blockchain-basics":[{"q":"A blockchain is best described as…","options":["A bank's private database","A shared, tamper-evident ledger of linked records","A government website","An email protocol"],"answer":1},{"q":"What chains the blocks together?","options":["Staples","SEBI approvals","Each block containing the previous block's hash","Email threads"],"answer":2},{"q":"Your crypto private key…","options":["Is safe to post online","Is issued by your bank","Resets your UPI PIN","Proves ownership of your funds and must stay secret"],"answer":3},{"q":"A smart contract is…","options":["Code on a blockchain that executes automatically when conditions are met","A lawyer-drafted PDF","A phone contract","A trading tip"],"answer":0},{"q":"DeFi refers to…","options":["Deleted finance","Financial services run by smart contracts instead of middlemen","A bank's mobile app","Government bonds"],"answer":1},{"q":"'Non-fungible' in NFT means…","options":["Worthless","Invisible","Unique and not interchangeable one-for-one","Free to copy officially"],"answer":2},{"q":"A stablecoin is designed to…","options":["Double yearly","Mine bitcoin faster","Replace NFTs","Hold a steady price by tracking an asset like the US dollar"],"answer":3},{"q":"Which is a classic crypto scam red flag?","options":["'Guaranteed' returns — send crypto, get double back","Open-source code","A published whitepaper","Slow, boring growth"],"answer":0}],"guesstimation":[{"q":"A Fermi problem asks you to…","options":["Compute an exact answer","Reach a rough answer through logical assumptions","Memorise statistics tables","Guess randomly"],"answer":1},{"q":"The FIRST step in any market-sizing question is…","options":["Shout a number","Open Excel","Clarify exactly what's being measured (units, region, period)","Ask for the answer key"],"answer":2},{"q":"Top-down sizing starts from…","options":["One customer's spending","Competitor revenue","Your gut feeling","The total population, then narrows down"],"answer":3},{"q":"A 'sanity check' means…","options":["Comparing your result against a known anchor number","Checking your mental health","Rounding to zero","Asking a friend"],"answer":0},{"q":"Segmenting the population helps because…","options":["It looks impressive","Different groups behave differently, so estimates get sharper","It doubles the answer","Interviewers require colours"],"answer":1},{"q":"While solving a guesstimate aloud, you should…","options":["Hide your assumptions","Go silent for five minutes","State each assumption clearly as you go","Change units midway secretly"],"answer":2},{"q":"India's population is roughly…","options":["500 million","900 million","2.5 billion","1.4 billion (≈140 crore)"],"answer":3},{"q":"In guesstimates, what matters more than the exact final number?","options":["A clear, logical structure with sensible assumptions","Speaking fast","Using big words","Quoting Excel"],"answer":0}],"ukulele-kickstart":[{"q":"The best home for your uke while learning is…","options":["Locked in a cupboard","Visible and within arm's reach","Under the bed","At the office"],"answer":1},{"q":"The frets of a ukulele live on the…","options":["Bridge","Sound hole","Fretboard/neck","Tuning pegs"],"answer":2},{"q":"Standard ukulele tuning, 4th string to 1st, is…","options":["E-A-D-G","D-G-B-E","A-D-F-B","G-C-E-A"],"answer":3},{"q":"The C major chord needs how many fingers?","options":["One","Two","Three","Four"],"answer":0},{"q":"For C major, your finger presses the 3rd fret of which string?","options":["G (top)","A (bottom)","C","E"],"answer":1},{"q":"When a chord change is slow, you should…","options":["Stop strumming until perfect","Skip that chord forever","Keep the strumming rhythm steady even if the chord buzzes","Strum twice as fast"],"answer":2},{"q":"Which of these chords uses THREE fingers?","options":["C","Am","A7","G"],"answer":3},{"q":"In the strum pattern d-d-u-u-d-u, 'u' means…","options":["Up-strum","Mute","Under the bridge","Ukulele!"],"answer":0},{"q":"Chord-change 'bootcamp' measures…","options":["How loud you strum","Clean changes you can make in one minute","Songs memorised","Strings broken"],"answer":1},{"q":"A daily warm-up mainly builds…","options":["Calluses only","Speed only","Finger flexibility and muscle memory","Volume"],"answer":2},{"q":"'You Are My Sunshine' can be played with…","options":["Twelve chords","No chords","Only barre chords","Around three simple chords"],"answer":3},{"q":"Performing a song for someone (or a camera) helps because…","options":["It cements learning and builds confidence","It tunes the uke","It replaces practice","Cameras improve sound"],"answer":0}],"guitar-first-steps":[{"q":"You hold a pick between…","options":["Two palms","Thumb and index finger","Index and pinky","Your teeth"],"answer":1},{"q":"Standard guitar tuning, thickest to thinnest, is…","options":["G-C-E-A","A-D-G-B-E-A","E-A-D-G-B-E","E-B-G-D-A-E"],"answer":2},{"q":"When strumming a D chord, you start from which string?","options":["6th (thickest)","5th","1st (thinnest)","4th (D string)"],"answer":3},{"q":"The A chord uses three fingers placed on fret…","options":["2","5","7","12"],"answer":0},{"q":"An 'anchor finger' is…","options":["A finger you never use","A finger that stays planted during a chord change","The thumb behind the neck","A capo"],"answer":1},{"q":"In One Minute Changes you…","options":["Tune in under a minute","Play one song per minute","Count clean chord switches in 60 seconds and log the score","Strum one chord for a minute"],"answer":2},{"q":"In 4/4 time, one bar contains…","options":["One beat","Two beats","Three beats","Four beats"],"answer":3},{"q":"Your first two-chord songs use…","options":["A and D","C and B7","F and Bm","E and G#m"],"answer":0},{"q":"The E major chord is strummed across…","options":["Two strings","All six strings","Only the thin strings","Four strings"],"answer":1},{"q":"For beginners, which practice habit wins?","options":["One long session monthly","Practising only before concerts","Short, daily practice","Watching videos without playing"],"answer":2}],"music-theory":[{"q":"The musical alphabet uses how many letter names?","options":["Five","Twelve","Eight","Seven"],"answer":3},{"q":"The five lines of the treble staff, bottom to top, are…","options":["E-G-B-D-F","A-B-C-D-E","F-A-C-E-G","C-D-E-F-G"],"answer":0},{"q":"In 4/4 time, a quarter note lasts…","options":["Half a beat","One beat","Two beats","Four beats"],"answer":1},{"q":"The TOP number of a time signature tells you…","options":["The tempo","The key","Beats per measure","Which finger to use"],"answer":2},{"q":"The major scale step pattern is…","options":["H-W-H-W-H-W-W","W-H-W-H-W-H-W","W-W-W-H-W-W-H","W-W-H-W-W-W-H"],"answer":3},{"q":"An interval is…","options":["The distance between two notes","A drum fill","A pause in a song","A guitar part"],"answer":0},{"q":"A triad contains how many different notes?","options":["Two","Three","Four","Seven"],"answer":1},{"q":"Basic chords are built by stacking…","options":["Seconds","Octaves","Thirds","Tenths"],"answer":2},{"q":"Neighbours on the circle of fifths are what interval apart?","options":["A second","A third","A sixth","A perfect fifth"],"answer":3},{"q":"Ear training teaches you to…","options":["Recognise intervals and chords by sound","Read faster","Play louder","Tune pianos professionally"],"answer":0}],"carnatic-vocal":[{"q":"Sruti, swara and tala mean, in order…","options":["Rhythm, note, pitch","Reference pitch, note, rhythm cycle","Song, singer, stage","Drone, drum, dance"],"answer":1},{"q":"Your sruti is…","options":["The fastest note you can sing","How loud you sing","The reference pitch you sing against, held by the drone","A type of raga"],"answer":2},{"q":"The seven swaras are…","options":["Do Re Mi Fa So La Ti","A B C D E F G","Om Na Ma Shi Va Ya Om","Sa Ri Ga Ma Pa Da Ni"],"answer":3},{"q":"In Sa-Pa-Sa practice, Pa is…","options":["The 5th swara, also held by the drone","A percussion stroke","The final note of every song","A breathing exercise"],"answer":0},{"q":"Sarali Varisai are…","options":["Advanced concert pieces","The first sequential swara exercises every beginner learns","Ragas sung only at dawn","Percussion patterns"],"answer":1},{"q":"Singing an exercise 'in 3 speeds' means…","options":["Changing the raga thrice","Three different srutis","Same notes at 1x, 2x and 4x pace","Whispering, talking, shouting"],"answer":2},{"q":"One cycle of Adi tala has…","options":["Six beats","Seven beats","Sixteen beats","Eight beats"],"answer":3},{"q":"Keeping tala with your hand while singing trains…","options":["Melody-rhythm coordination (laya)","Volume","Vibrato","Breathing only"],"answer":0},{"q":"Janta Varisai feature…","options":["Silent pauses","Doubled swaras sung with stress on each pair","Only the note Sa","Humming"],"answer":1},{"q":"A good daily riyaz combo is…","options":["Only listening to concerts","Singing full kritis immediately","Warm-up + Sarali Varisai from memory on your sruti","Practising once a month"],"answer":2}],"harmonica-basics":[{"q":"You hold the harmonica…","options":["Numbers facing down","In a fist, holes covered","Cupped, with hole numbers facing up","Between two fingers like a pen"],"answer":2},{"q":"'Blow' and 'draw' mean…","options":["Loud and soft","Exhale and inhale through the holes","Fast and slow","Left and right hands"],"answer":1},{"q":"Lip pursing (puckering) lets you…","options":["Play one clean hole at a time","Play louder chords","Tune the harmonica","Bend notes automatically"],"answer":0},{"q":"Beginner melodies mostly live around holes…","options":["1-2","9-10","Only hole 1","4-5-6 (middle register)"],"answer":3},{"q":"In harmonica tabs, '4' vs '-4' usually means…","options":["Blow hole 4 vs draw hole 4","Four beats vs four bars","Fourth song vs fourth verse","Loud vs soft"],"answer":0},{"q":"'Chugging' is…","options":["A cleaning technique","A rhythmic chord-breathing pattern, like a train","Playing two harmonicas","A type of bend"],"answer":1},{"q":"To make your train rhythm exciting, you vary…","options":["The harmonica's key mid-song","The colour of the harp","Speed and volume, like a real engine","Which hand you use"],"answer":2},{"q":"Bending a note mainly does what to its pitch?","options":["Raises it an octave","Makes it silent","Adds echo","Lowers it"],"answer":3}],"beatbox-basics":[{"q":"The {B} kick drum sound is made with…","options":["A punchy lip pop, no voice","A hum","Clapping","Whistling"],"answer":0},{"q":"The {t} sound imitates…","options":["The kick drum","The hi-hat","The snare","A cymbal crash"],"answer":1},{"q":"The {K} sound plays the role of…","options":["Bass line","Melody","The snare","Silence"],"answer":2},{"q":"'Boots and cats' maps to…","options":["K-B-K-B","t-t-t-t","Melody notes","B-t-K-t"],"answer":3},{"q":"To beatbox for a full minute you learn to…","options":["Sneak breaths inside the pattern (even on the snare)","Hold your breath","Breathe only between songs","Skip the kick"],"answer":0},{"q":"A basic routine is built by…","options":["Randomly making noises","Looping and combining your sounds into 4-bar patterns","Copying one sound forever","Shouting the lyrics"],"answer":1}],"asl-level1":[{"q":"You fingerspell with…","options":["Both hands at once","Whichever hand is closer","Your dominant hand","Alternating hands per letter"],"answer":2},{"q":"'Receptive' fingerspelling practice means…","options":["Reading/understanding someone else's spelling","Spelling faster","Signing with your eyes closed","Writing letters on paper"],"answer":0},{"q":"Learning number signs 1-10 lets you sign…","options":["Only your age","Things like your phone number and dates","Nothing useful","Only prices"],"answer":1},{"q":"The sign THANK-YOU starts…","options":["At the hip","Behind the ear","At the chin/lips, moving outward","At the elbow"],"answer":2},{"q":"ASL is…","options":["English spelled with hands","A full language with its own grammar","Just gestures","The same worldwide"],"answer":1},{"q":"'NICE MEET-YOU' means…","options":["Good night","See you later","How are you?","Nice to meet you"],"answer":3},{"q":"Many FEMALE family signs (like MOM) are made near the…","options":["Chin/jaw area","Forehead","Shoulder","Waist"],"answer":0},{"q":"The best way to use lesson practice questions is to…","options":["Read them silently","Skip them","Answer them in sign, out loud with your hands","Copy the answers"],"answer":2},{"q":"To ask a yes/no question in ASL, your eyebrows go…","options":["Furrowed down","Raised up","One up, one down","Eyebrows don't matter"],"answer":1},{"q":"Fast fingerspelling reading comes from recognising…","options":["Letter-by-letter only","Lip movements","Word shapes and patterns","The signer's rings"],"answer":2}],"language-launchpad":[{"q":"The Thinking Method asks you to…","options":["Pause, work out the answer, say it aloud","Memorise vocabulary lists","Write every sentence down","Skip hard tracks"],"answer":0},{"q":"English '-tion' words usually become Spanish words ending in…","options":["-dad","-ción","-mente","-ando"],"answer":1},{"q":"'Es' in Spanish means…","options":["I want","You have","It is / is","We go"],"answer":2},{"q":"'Quiero' means…","options":["They eat","You have","We go","I want"],"answer":3},{"q":"Real progress in Language Transfer feels like…","options":["Building your own sentences from rules you understand","Reciting memorised lists","Perfect accent from day one","Finishing fast"],"answer":0},{"q":"'Querer' is the verb meaning…","options":["To go","To want","To eat","To sleep"],"answer":1},{"q":"Listening with your eyes closed helps because…","options":["It's more polite","You fall asleep faster","It builds pure listening-and-thinking focus","The audio gets louder"],"answer":2},{"q":"Answering aloud BEFORE the student on the recording is powerful because…","options":["It's louder","The student is always wrong","Mihalis asks you to sing","It forces active recall instead of passive listening"],"answer":3},{"q":"'Quiero ir' means…","options":["I want to go","I have gone","You want to eat","We are going"],"answer":0},{"q":"After Track 9, your options include…","options":["Only stopping","Continue Complete Spanish, add Duolingo, or swap the language","Deleting the app","Starting over from Track 1 forever"],"answer":1}]};
+/* ================================================================
+   Conquer — Archana's learning adventure
+   Worlds · Levels · Stars · Boss battles · WhatsApp bragging rights
+   Built with love by Venky & Alfred · July 2026
+   ================================================================ */
+'use strict';
+
+/* ---------- tiny utils ---------- */
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function todayStr(d) { d = d || new Date(); const p = n => String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function addDays(str, n) { const [y,m,dd] = str.split('-').map(Number); const d = new Date(y, m-1, dd + n); return todayStr(d); }
+function daysBetween(a, b) { const [y1,m1,d1]=a.split('-').map(Number), [y2,m2,d2]=b.split('-').map(Number); return Math.round((new Date(y2,m2-1,d2) - new Date(y1,m1-1,d1)) / 864e5); }
+function niceDate(str) { const [y,m,d] = str.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'}); }
+function dayShort(str) { const [y,m,d] = str.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-IN',{weekday:'short'}).slice(0,2); }
+function epochDays(str) { const [y,m,d] = str.split('-').map(Number); return Math.floor(new Date(y,m-1,d).getTime() / 864e5); }
+function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch(e){} }
+
+/* ---------- persistence ---------- */
+const KEY = 'arcquest-save-v1'; // same key as v1 so old saves migrate automatically
+let memStore = null, LS_OK = true;
+try { localStorage.setItem('__aq_t','1'); localStorage.removeItem('__aq_t'); } catch(e) { LS_OK = false; }
+// Claude.ai artifact persistent storage (async), if available
+const CS_OK = (typeof window !== 'undefined') && window.storage && typeof window.storage.get === 'function';
+async function cloudLoad() {
+  if (!CS_OK) return null;
+  try { const r = await window.storage.get(KEY); return r && r.value ? r.value : null; } catch(e) { return null; }
+}
+function cloudSave(v) {
+  if (!CS_OK) return;
+  try { window.storage.set(KEY, v).catch(()=>{}); } catch(e){}
+}
+function rawLoad() { try { return LS_OK ? localStorage.getItem(KEY) : memStore; } catch(e) { return memStore; } }
+function rawSave(v) { memStore = v; if (LS_OK) { try { localStorage.setItem(KEY, v); } catch(e){} } cloudSave(v); }
+
+/* ---------- curriculum & world flavour ---------- */
+const ARCS = {}; CURRICULUM.arcs.forEach(a => ARCS[a.id] = a);
+const INTEL = CURRICULUM.daily_intel || [];
+const TRACKS = ['mind','soul'];
+const TRACK_META = { mind: {label:'Mind', e:'🧠', klass:'mind'}, soul: {label:'Soul', e:'🎨', klass:'soul'} };
+const WORLD_META = {
+  'ai-foundations':    {c:['#22d3ee','#818cf8'], blurb:'World of the Thinking Machines — befriend the robots before they befriend your job.'},
+  'investing-101':     {c:['#34d399','#22d3ee'], blurb:'The Bull Bazaar — learn the true language of Dalal Street.'},
+  'guesstimation':     {c:['#a78bfa','#f472b6'], blurb:'The Numbers Dojo — size anything, from tennis balls to TAMs.'},
+  'python-basics':     {c:['#fbbf24','#34d399'], blurb:'The Serpent’s Tower — climb it one small spell at a time.'},
+  'blockchain-basics': {c:['#60a5fa','#c084fc'], blurb:'The Crystal Ledger — where blocks never lie.'},
+  'fno-basics':        {c:['#f87171','#fbbf24'], blurb:'The Leverage Labyrinth — enter with eyes wide open.'},
+  'revops-data':       {c:['#2dd4bf','#60a5fa'], blurb:'The Data Forge — turn raw rows into revenue gold.'},
+  'cert-sprint':       {c:['#fde047','#fb923c'], blurb:'The Badge Citadel — leave with proof in hand.'},
+  'ukulele-kickstart': {c:['#fb7185','#fbbf24'], blurb:'Isle of Four Strings — tiny instrument, enormous joy.'},
+  'asl-level1':        {c:['#c084fc','#f472b6'], blurb:'The Silent Kingdom — learn to speak with your hands.'},
+  'music-theory':      {c:['#818cf8','#22d3ee'], blurb:'The Grand Score — decode music’s secret grammar.'},
+  'carnatic-vocal':    {c:['#fb923c','#f43f5e'], blurb:'The Sruti Temple — find your Sa and hold it.'},
+  'guitar-first-steps':{c:['#f59e0b','#ef4444'], blurb:'The Six-String Trail — from buzz to first song.'},
+  'harmonica-basics':  {c:['#38bdf8','#818cf8'], blurb:'The Pocket Blues Express — all aboard.'},
+  'language-launchpad':{c:['#ef4444','#f97316'], blurb:'The Español Express — think your way into Spanish.'},
+  'beatbox-basics':    {c:['#4ade80','#22d3ee'], blurb:'The Human Drum Machine — boots, cats, glory.'},
+};
+function wmeta(arcId) { return WORLD_META[arcId] || {c:['#22d3ee','#818cf8'], blurb:''}; }
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+}
+function worldStyle(arcId) {
+  const [c1, c2] = wmeta(arcId).c;
+  return `--c1:${c1};--c2:${c2};--glow:${hexA(c1,.55)};--tint1:${hexA(c1,.28)};--tint2:${hexA(c2,.28)}`;
+}
+
+/* ---------- XP / levels / ranks ---------- */
+const XP = { s3:65, s2:50, s1:40, perfect:30, intel:15, quiz:100, arc:150, bday:100 };
+function starXp(stars) { return stars === 3 ? XP.s3 : stars === 2 ? XP.s2 : XP.s1; }
+function xpForLevel(n) { return n <= 1 ? 0 : Math.round(60 * Math.pow(n - 1, 1.55)); }
+function levelFor(xp) { let l = 1; while (xpForLevel(l + 1) <= xp && l < 99) l++; return l; }
+const RANKS = [[1,'Rookie Explorer','🐣'],[5,'Apprentice','🌱'],[10,'Pathfinder','🧭'],[15,'Scholar','📚'],[20,'Adept','⚡'],[25,'Sage','🦉'],[30,'Virtuoso','🎻'],[40,'Grandmaster','👑'],[50,'Polymath','🌟']];
+function rankFor(level) { let r = RANKS[0]; for (const x of RANKS) if (level >= x[0]) r = x; return r; }
+
+/* ---------- state ---------- */
+let S = null;
+function newState() {
+  return {
+    v: 3, name: 'Archana', onboarded: false,
+    created: todayStr(), lastDayProcessed: todayStr(), lastDoneDate: null,
+    xp: 0, questsDone: 0, perfectDays: 0, streak: 0, bestStreak: 0,
+    badges: {}, quizPassed: {}, bdayGift: {}, stars: {},
+    partner: '', intelCount: 0,
+    extra: { date: todayStr(), mind: 0, soul: 0 },
+    settings: { pace: 2, intel: true, sound: true, remind: false, binge: true },
+    active: [], wishlist: [], notes: [], arcs: {},
+    comebackReady: false,
+    history: {},
+  };
+}
+function migrate(s) {
+  if (!s.v || s.v < 2) {
+    s.v = 2;
+    s.stars = s.stars || {};
+    s.partner = s.partner || '';
+    s.extra = s.extra || { date: todayStr(), mind: 0, soul: 0 };
+    s.settings = Object.assign({ pace: 2, intel: true, sound: true, remind: false }, s.settings, { binge: s.settings && s.settings.binge !== undefined ? s.settings.binge : true });
+    for (const t of TRACKS) { if (s.tracks[t].bossTry === undefined) s.tracks[t].bossTry = null; }
+  }
+  if (s.v < 3) {
+    s.v = 3;
+    s.active = []; s.wishlist = []; s.arcs = {};
+    s.comebackReady = false;
+    if (s.tracks) {
+      for (const t of TRACKS) {
+        const ts = s.tracks[t];
+        if (!ts) continue;
+        const cur = ts.order && ts.order[ts.arcIdx];
+        if (cur && ARCS[cur] && !s.quizPassed[cur]) {
+          s.active.push(cur);
+          s.arcs[cur] = { day: ts.day || 1, bossTry: ts.bossTry || null, started: s.created || todayStr() };
+        }
+        if (ts.redemption) s.comebackReady = true;
+      }
+      delete s.tracks;
+    }
+    for (const d in s.history) {
+      const h = s.history[d];
+      if (h && (h.mind === 'done' || h.soul === 'done')) h.dailyDone = true;
+    }
+    if (!s.extra || s.extra.n === undefined) s.extra = { date: todayStr(), n: 0 };
+  }
+  s.notes = s.notes || [];
+  if (s.wishlist && s.wishlist.length) {
+    s.wishlist.forEach((id, i) => { if (ARCS[id]) s.notes.push({ id: Date.now() + i, ts: todayStr(), text: 'Want to learn: ' + ARCS[id].title + ' (' + ARCS[id].subject + ')' }); });
+    s.wishlist = [];
+  }
+  return s;
+}
+function save() { S.savedAt = Date.now(); rawSave(JSON.stringify(S)); }
+function pickFresher(a, b) {
+  if (!a) return b; if (!b) return a;
+  try {
+    const ta = (JSON.parse(a).savedAt || 0), tb = (JSON.parse(b).savedAt || 0);
+    return tb > ta ? b : a;
+  } catch(e) { return a || b; }
+}
+async function load() {
+  const cloudRaw = await cloudLoad();
+  const raw = pickFresher(rawLoad(), cloudRaw);
+  if (raw) { try { S = migrate(JSON.parse(raw)); } catch(e) { S = null; } }
+  if (!S || !S.active) S = newState();
+}
+
+/* ---------- arc progress helpers (v3: any number of parallel tracks) ---------- */
+function arcState(id) { return S.arcs[id]; }
+function ensureArc(id) { if (!S.arcs[id]) S.arcs[id] = { day: 1, bossTry: null, started: todayStr() }; return S.arcs[id]; }
+function position(id) {
+  const arc = ARCS[id], as = arcState(id);
+  if (!arc || !as) return { kind: 'none' };
+  if (S.quizPassed[id]) return { kind: 'complete', arc };
+  if (as.day <= arc.quests.length) return { kind: 'quest', arc, quest: arc.quests[as.day - 1] };
+  return { kind: 'boss', arc };
+}
+function statusToday(id) { const h = S.history[todayStr()]; return h ? h[id] : undefined; }
+function dailyDoneToday() { const h = S.history[todayStr()]; return !!(h && h.dailyDone); }
+function setStatus(dateStr, k, v) { if (!S.history[dateStr]) S.history[dateStr] = {}; S.history[dateStr][k] = v; }
+function levelStars(arcId, day) { return (S.stars[arcId] || {})[day] || 0; }
+function setLevelStars(arcId, day, n) { if (!S.stars[arcId]) S.stars[arcId] = {}; S.stars[arcId][day] = Math.max(S.stars[arcId][day] || 0, n); }
+function totalStars() { let n = 0; for (const a in S.stars) for (const d in S.stars[a]) n += S.stars[a][d]; return n; }
+function worldStars(arcId) { let n = 0; const o = S.stars[arcId] || {}; for (const d in o) n += o[d]; return n; }
+function ensureExtra() { const t = todayStr(); if (!S.extra || S.extra.date !== t || S.extra.n === undefined) S.extra = { date: t, n: 0 }; }
+function bonusLeft() { ensureExtra(); return Math.max(0, 3 - (S.extra.n || 0)); }
+/* how can this arc be played right now? -> 'daily' | 'bonus' | null */
+function playMode(id) {
+  if (position(id).kind !== 'quest') return null;
+  if (!dailyDoneToday()) return 'daily';
+  if (S.settings.binge && bonusLeft() > 0) return 'bonus';
+  return null;
+}
+/* start / wishlist / pause */
+function startArc(id) {
+  if (S.quizPassed[id]) { toast('🏆 Already conquered!'); return; }
+  if (S.active.includes(id)) { toast('Already ongoing!'); homeTab = 'ongoing'; render(); return; }
+  ensureArc(id);
+  S.active.push(id);
+  S.wishlist = S.wishlist.filter(x => x !== id);
+  SND.done(); buzz([20,40]); confetti();
+  toast('⚔️ <b>' + esc(ARCS[id].title) + '</b> is now ongoing!');
+  if (S.active.length > 3) setTimeout(() => toast('🧭 ' + S.active.length + ' tracks at once — bold! Remember: one level a day keeps the streak, the rest can rest.'), 1600);
+  homeTab = 'ongoing';
+  save(); render();
+}
+function addNote() {
+  const el = $('#note-in');
+  const text = (el && el.value || '').trim();
+  if (!text) { toast('Write something first ✍️'); return; }
+  S.notes.unshift({ id: Date.now(), ts: todayStr(), text });
+  save(); render(); toast('📝 Noted!');
+}
+function viewNote(id) {
+  const n = S.notes.find(x => x.id === id); if (!n) return;
+  openModal(`
+    <div class="date-row" style="margin-bottom:10px"><h2>📝 Note</h2><span>🗓 ${n.ts}</span></div>
+    <textarea id="note-edit" class="note-edit" rows="7">${esc(n.text)}</textarea>
+    <div class="row2" style="margin-top:12px">
+      <button class="btn" onclick="deleteNote(${n.id})">🗑 Delete</button>
+      <button class="btn play" onclick="saveNote(${n.id})">Save</button>
+    </div>`);
+}
+function saveNote(id) {
+  const n = S.notes.find(x => x.id === id);
+  const v = ($('#note-edit') && $('#note-edit').value || '').trim();
+  if (n && v) { n.text = v; save(); }
+  closeModal(); render();
+}
+function deleteNote(id) {
+  S.notes = S.notes.filter(x => x.id !== id);
+  save(); closeModal(); render(); toast('🗑 Deleted');
+}
+function wishlistAdd(id) {
+  if (S.wishlist.includes(id) || S.active.includes(id)) return;
+  S.wishlist.push(id);
+  toast('💛 Added to wishlist'); save(); render();
+}
+function wishlistRemove(id) { S.wishlist = S.wishlist.filter(x => x !== id); save(); render(); }
+function pauseArc(id) {
+  S.active = S.active.filter(x => x !== id);
+  if (!S.wishlist.includes(id)) S.wishlist.unshift(id);
+  toast('⏸ Paused — progress kept. Resume anytime from New tracks.');
+  save(); render();
+}
+
+/* ---------- rollover ---------- */
+function rollover() {
+  const today = todayStr();
+  let d = S.lastDayProcessed;
+  if (daysBetween(d, today) <= 0) { ensureExtra(); return; }
+  while (daysBetween(d, today) > 0) {
+    if (d !== today) settleDay(d);
+    d = addDays(d, 1);
+  }
+  S.lastDayProcessed = today;
+  ensureExtra();
+  save();
+}
+function settleDay(dateStr) {
+  const h = S.history[dateStr] || {};
+  if (h.dailyDone || h.auto) return;
+  if (!S.active.length) return; // nothing ongoing = nothing owed
+  if (!S.history[dateStr]) S.history[dateStr] = {};
+  S.history[dateStr].auto = 'missed';
+  if (S.streak > 0) { S.streak = 0; S.comebackReady = true; }
+}
+
+/* ---------- celebrations ---------- */
+let audioCtx = null;
+function beep(notes) {
+  if (!S.settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime;
+    notes.forEach(([f, dt, dur]) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + dt);
+      g.gain.exponentialRampToValueAtTime(0.18, t0 + dt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + dur);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(t0 + dt); o.stop(t0 + dt + dur + 0.05);
+    });
+  } catch(e){}
+}
+const SND = {
+  done:   () => beep([[523,0,.16],[784,.12,.22]]),
+  star:   () => beep([[659,0,.12],[831,.24,.12],[1047,.48,.28]]),
+  levelup:() => beep([[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.36,.3]]),
+  badge:  () => beep([[659,0,.14],[880,.12,.25]]),
+  wrong:  () => beep([[196,0,.25]]),
+  snooze: () => beep([[330,0,.12],[262,.12,.2]]),
+};
+const confettiCanvas = $('#confetti');
+function confetti(burst) {
+  const ctx = confettiCanvas.getContext('2d');
+  confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight;
+  const colors = ['#22d3ee','#818cf8','#fb7185','#fbbf24','#34d399','#fde047','#c084fc'];
+  const parts = [];
+  const N = burst === 'big' ? 160 : 80;
+  for (let i = 0; i < N; i++) parts.push({
+    x: innerWidth/2 + (Math.random()-0.5)*140, y: innerHeight*0.42,
+    vx: (Math.random()-0.5)*11, vy: -(Math.random()*11+5),
+    w: Math.random()*8+4, h: Math.random()*5+3,
+    c: colors[Math.floor(Math.random()*colors.length)],
+    r: Math.random()*Math.PI, vr: (Math.random()-0.5)*0.3, life: 1,
+  });
+  let frames = 0;
+  (function tick() {
+    ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.r += p.vr; p.life -= 0.008;
+      ctx.save(); ctx.globalAlpha = Math.max(p.life, 0); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+    });
+    if (++frames < 130) requestAnimationFrame(tick);
+    else ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+  })();
+}
+function xpFloat(txt, x, y) {
+  const el = document.createElement('div');
+  el.className = 'xp-float'; el.textContent = txt;
+  el.style.left = (x || innerWidth/2 - 30) + 'px'; el.style.top = (y || innerHeight*0.4) + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1200);
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast');
+  el.innerHTML = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+/* ---------- XP & badges ---------- */
+let pendingBadges = [], pendingLevel = null;
+function addXp(n, ev) {
+  const before = levelFor(S.xp);
+  S.xp += n;
+  if (ev && ev.x != null) xpFloat('+' + n + ' XP', ev.x, ev.y); else xpFloat('+' + n + ' XP');
+  const after = levelFor(S.xp);
+  if (after > before) { pendingLevel = after; setTimeout(maybeShowLevelUp, 700); }
+}
+function maybeShowLevelUp() {
+  if (pendingLevel == null || $('#overlay').classList.contains('on')) return;
+  const l = pendingLevel; pendingLevel = null;
+  showLevelUp(l);
+}
+const BADGES = [
+  { id:'first-quest', e:'🎯', name:'First Step', desc:'Clear your very first level', check: s => s.questsDone >= 1 },
+  { id:'streak3',  e:'🔥', name:'On a Roll',       desc:'3-day streak',   check: s => s.bestStreak >= 3 },
+  { id:'streak7',  e:'⚡', name:'Week Warrior',    desc:'7-day streak',   check: s => s.bestStreak >= 7 },
+  { id:'streak14', e:'🌟', name:'Fortnight Force', desc:'14-day streak',  check: s => s.bestStreak >= 14 },
+  { id:'streak30', e:'🏆', name:'30-Day Legend',   desc:'30-day streak',  check: s => s.bestStreak >= 30 },
+  { id:'streak60', e:'💎', name:'Diamond Mind',    desc:'60-day streak',  check: s => s.bestStreak >= 60 },
+  { id:'streak100',e:'👑', name:'Century Crown',   desc:'100-day streak', check: s => s.bestStreak >= 100 },
+  { id:'perfect5', e:'🌈', name:'Perfectionist',   desc:'5 perfect days (every ongoing track cleared)', check: s => s.perfectDays >= 5 },
+  { id:'quests25', e:'⚔️', name:'Quest Slayer',    desc:'25 levels cleared',  check: s => s.questsDone >= 25 },
+  { id:'quests100',e:'🛡️', name:'Centurion',       desc:'100 levels cleared', check: s => s.questsDone >= 100 },
+  { id:'stars50',  e:'✨', name:'Star Collector',  desc:'Collect 50 stars', check: s => totalStars() >= 50 },
+  { id:'stars150', e:'🌠', name:'Constellation',   desc:'Collect 150 stars', check: s => totalStars() >= 150 },
+  { id:'triple10', e:'🎖️', name:'Sharp Shooter',   desc:'10 levels cleared with ★★★', check: s => { let n=0; for (const a in s.stars) for (const d in s.stars[a]) if (s.stars[a][d]===3) n++; return n>=10; } },
+  { id:'double-day', e:'⚡', name:'Double Day',    desc:'Clear 2 bonus levels in one day', check: s => !!s.flagDouble },
+  { id:'quiz-first', e:'🧠', name:'Boss Slayer',   desc:'Win your first Boss Battle', check: s => Object.keys(s.quizPassed).length >= 1 },
+  { id:'polymath-jr', e:'🎭', name:'Both Worlds',  desc:'Conquer one Mind world and one Soul world', check: s => {
+      const done = Object.keys(s.quizPassed);
+      return done.some(id => ARCS[id] && ARCS[id].track === 'mind') && done.some(id => ARCS[id] && ARCS[id].track === 'soul');
+  }},
+  { id:'early-bird', e:'🌅', name:'Early Bird', desc:'Clear a level before 9 am', check: s => !!s.flagEarly },
+  { id:'night-owl',  e:'🦉', name:'Night Owl',  desc:'Clear a level after 10 pm', check: s => !!s.flagLate },
+  { id:'comeback',   e:'💪', name:'The Comeback', desc:'Clear a level after a fail', check: s => !!s.flagComeback },
+  { id:'town-crier', e:'📣', name:'Town Crier',  desc:'Share an achievement', check: s => !!s.flagShared },
+  { id:'intel10',    e:'🗞️', name:'Well Informed', desc:'10 Daily Intel side-quests', check: s => (s.intelCount || 0) >= 10 },
+];
+CURRICULUM.arcs.forEach(a => BADGES.push({
+  id: 'arc-' + a.id, e: a.emoji, name: a.title, desc: 'Conquer the ' + a.title + ' world (' + a.subject + ')',
+  check: s => !!s.quizPassed[a.id],
+}));
+function checkBadges() {
+  const fresh = [];
+  BADGES.forEach(b => { if (!S.badges[b.id] && b.check(S)) { S.badges[b.id] = todayStr(); fresh.push(b); } });
+  if (fresh.length) { pendingBadges.push(...fresh); setTimeout(maybeShowBadges, 1500); }
+}
+function maybeShowBadges() {
+  if (!pendingBadges.length || $('#overlay').classList.contains('on')) return;
+  const list = pendingBadges.splice(0);
+  SND.badge(); confetti();
+  openModal(`
+    <div class="center">
+      <span class="big-e">🏅</span>
+      <h2>Badge${list.length > 1 ? 's' : ''} Unlocked!</h2>
+      <p class="sub">${list.map(b => b.e + ' <b>' + esc(b.name) + '</b> — ' + esc(b.desc)).join('<br>')}</p>
+      <button class="btn play" style="width:100%" onclick="closeModal()">Sweet! ✨</button>
+    </div>`);
+}
+function showLevelUp(level) {
+  const r = rankFor(level);
+  SND.levelup(); confetti('big'); buzz([30,60,30,60,80]);
+  openModal(`
+    <div class="center">
+      <span class="big-e">${r[2]}</span>
+      <h2>LEVEL ${level}!</h2>
+      <p class="sub">You're now <b>${r[1]}</b> rank.<br>Keep stacking those brain-gains, ${esc(S.name)}.</p>
+      <div class="row2">
+        <button class="btn wa" onclick="shareAchievement('levelup',{level:${level}})">📤 Share</button>
+        <button class="btn play" onclick="closeModal()">Onward! 🚀</button>
+      </div>
+    </div>`);
+}
+
+/* ---------- LEVEL PLAY FLOW ---------- */
+let LV = null; // {t, arcId, day, quest, mode, attempt}
+function openLevel(id) {
+  const mode = playMode(id);
+  const pos = position(id);
+  if (pos.kind !== 'quest') return;
+  if (!mode) { toast('🌤️ Daily limit reached — more levels unlock tomorrow!'); return; }
+  LV = { arcId: id, day: arcState(id).day, quest: pos.quest, mode, attempt: 0 };
+  renderLevelBrief();
+}
+function renderLevelBrief() {
+  const arc = ARCS[LV.arcId], q = LV.quest, meta = TRACK_META[arc.track];
+  const typeIcon = {video:'▶️', course:'🎓', read:'📖', practice:'🛠️', audio:'🎧'}[q.type] || '✨';
+  openModal(`
+    <div style="${worldStyle(LV.arcId)}">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <span class="chip ${meta.klass}">${meta.e} ${meta.label}</span>
+        <span class="chip plain">LEVEL ${LV.day}/${arc.quests.length}</span>
+        ${LV.mode === 'bonus' ? '<span class="chip gold">⚡ BONUS · ½ XP</span>' : ''}
+      </div>
+      <div style="font-size:12px;color:var(--dim);font-weight:800;margin-bottom:3px">${arc.emoji} ${esc(arc.title)}</div>
+      <h2 style="font-size:19px">${esc(q.title)}</h2>
+      <p class="sub" style="margin-bottom:13px">${esc(q.task)}</p>
+      <a class="btn play" style="width:100%;margin-bottom:9px" href="${esc(q.url)}" target="_blank" rel="noopener">${typeIcon} Watch / Do it (${q.minutes} min)</a>
+      <button class="btn gold" style="width:100%" onclick="startCheck()">🎯 Done? Take the check!</button>
+      <p class="sub" style="margin:11px 0 0;font-size:11.5px;text-align:center">One quick question guards this level.<br>First try = ★★★ · second try = ★★ · else ★</p>
+      <span class="small-link" onclick="closeModal()">later</span>
+    </div>`);
+}
+function startCheck() {
+  const arr = CHECKS[LV.arcId];
+  const c = arr ? arr[LV.day - 1] : null;
+  if (!c) { finishLevel(3); return; }
+  LV.check = c;
+  renderCheck();
+}
+function renderCheck() {
+  const c = LV.check, arc = ARCS[LV.arcId];
+  openModal(`
+    <div style="${worldStyle(LV.arcId)}">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <span class="chip gold">🎯 LEVEL CHECK</span>
+        <span class="chip plain">${arc.emoji} Level ${LV.day}</span>
+      </div>
+      <p style="font-weight:800;font-size:15.5px;margin-bottom:13px;line-height:1.45">${esc(c.q)}</p>
+      ${c.options.map((o,i)=>`<button class="opt" data-i="${i}" onclick="answerCheck(${i})">${esc(o)}</button>`).join('')}
+      <p class="sub" style="margin:4px 0 0;font-size:11px;text-align:center">${LV.attempt === 0 ? 'First try = ★★★' : 'Second chance = ★★'}</p>
+    </div>`, true);
+}
+function answerCheck(i) {
+  const c = LV.check;
+  const btns = document.querySelectorAll('#modal .opt');
+  if (i === c.answer) {
+    btns.forEach(b => b.style.pointerEvents = 'none');
+    btns[i].classList.add('right');
+    const stars = LV.attempt === 0 ? 3 : 2;
+    setTimeout(() => finishLevel(stars), 650);
+  } else {
+    btns[i].classList.add('wrong');
+    btns[i].style.pointerEvents = 'none';
+    SND.wrong(); buzz([60]);
+    LV.attempt++;
+    if (LV.attempt >= 2) {
+      btns.forEach(b => b.style.pointerEvents = 'none');
+      btns[c.answer].classList.add('right');
+      const foot = document.createElement('button');
+      foot.className = 'btn play';
+      foot.style.width = '100%';
+      foot.textContent = 'Got it — continue (★)';
+      foot.onclick = () => finishLevel(1);
+      $('#modal > div').appendChild(foot);
+    } else {
+      toast('Not quite — one more shot for ★★!');
+    }
+  }
+}
+function finishLevel(stars) {
+  const arcId = LV.arcId, day = LV.day, mode = LV.mode;
+  const arc = ARCS[arcId], as = arcState(arcId), today = todayStr();
+  const meta = TRACK_META[arc.track];
+  setLevelStars(arcId, day, stars);
+  S.questsDone++;
+  const h = new Date().getHours();
+  if (h < 9) S.flagEarly = true;
+  if (h >= 22) S.flagLate = true;
+
+  let gained = starXp(stars);
+  let sub = [];
+  const crit = Math.random() < 0.15;
+  if (mode === 'daily') {
+    setStatus(today, arcId, 'done');
+    const comeback = !!S.comebackReady && S.lastDoneDate !== today;
+    if (comeback) { S.flagComeback = true; S.comebackReady = false; }
+    creditDay();
+    const bonus = Math.min(S.streak, 10) * 2;
+    gained += bonus;
+    sub.push(`🔥 streak ${S.streak}${bonus ? ` (+${bonus} XP)` : ''}`);
+    if (comeback) { gained += 25; sub.push('🎁 WELCOME BACK · +25 XP'); }
+  } else {
+    ensureExtra();
+    S.extra.n = (S.extra.n || 0) + 1;
+    if (S.extra.n >= 2) S.flagDouble = true;
+    setStatus(today, arcId, 'done');
+    gained = Math.round(gained / 2);
+    sub.push('⚡ bonus level · ½ XP');
+  }
+  if (crit) { gained *= 2; sub.push('💥 CRITICAL CLEAR · 2× XP!'); }
+  as.day += 1;
+  as.last = today;
+  addXp(gained);
+  if (crit) { confetti('big'); buzz([30,40,30,40,90]); }
+  SND.star(); confetti(stars === 3 ? 'big' : undefined); buzz(stars === 3 ? [20,40,20,40,90] : [20,50,40]);
+  save(); checkBadges();
+
+  const bossNext = position(arcId).kind === 'boss';
+  const nextQ = position(arcId).kind === 'quest' ? position(arcId).quest : null;
+  LV = null;
+  openModal(`
+    <div class="center" style="${worldStyle(arcId)}">
+      <h2 style="margin-bottom:2px">Level ${day} cleared!</h2>
+      <p class="sub" style="margin-bottom:0">${arc.emoji} ${esc(arc.title)} · ${meta.e} ${meta.label}</p>
+      <div class="star-stage">
+        <span class="st ${stars >= 1 ? 'won' : ''}">⭐</span>
+        <span class="st ${stars >= 2 ? 'won w2' : ''}">⭐</span>
+        <span class="st ${stars >= 3 ? 'won w3' : ''}">⭐</span>
+      </div>
+      <p class="sub" style="margin-bottom:14px"><b>+${gained} XP</b> ${sub.length ? '· ' + sub.join(' · ') : ''}${bossNext ? '<br><br>👹 <b>The Boss Battle is unlocked!</b> Fight now from Home or Worlds — bosses wait patiently.' : nextQ ? `<br><br>Up next: <b>${esc(nextQ.title)}</b>` : ''}</p>
+      <div class="row2">
+        <button class="btn wa" onclick="shareAchievement('level',{arcId:'${arcId}',day:${day},stars:${stars}})">📤 Brag</button>
+        <button class="btn play" onclick="closeModal();render()">Continue</button>
+      </div>
+    </div>`);
+  render();
+}
+function creditDay() {
+  const today = todayStr();
+  if (!S.history[today]) S.history[today] = {};
+  S.history[today].dailyDone = true;
+  if (S.lastDoneDate !== today) {
+    S.streak += 1;
+    S.lastDoneDate = today;
+    if (S.streak > S.bestStreak) S.bestStreak = S.streak;
+  }
+  if (S.active.length > 1 && S.active.every(x => statusToday(x) === 'done') && !S.history[today].perfect) {
+    S.history[today].perfect = true;
+    S.perfectDays++;
+    setTimeout(() => { addXp(XP.perfect); xpFloat('🌈 Perfect Day!'); }, 500);
+  }
+}
+function intelDone() {
+  const today = todayStr();
+  if (S.history[today] && S.history[today].intel) return;
+  if (!S.history[today]) S.history[today] = {};
+  S.history[today].intel = true;
+  S.intelCount = (S.intelCount || 0) + 1;
+  addXp(XP.intel); SND.done();
+  checkBadges(); save(); render();
+}
+
+/* ---------- boss quiz ---------- */
+let QZ = null;
+function startBoss(id) {
+  const arc = ARCS[id];
+  if (!arc || position(id).kind !== 'boss') return;
+  if (S.quizPassed[id]) { toast('🏆 This boss is already defeated!'); return; }
+  if (arcState(id).bossTry === todayStr()) { toast('😤 Rematch unlocks tomorrow — bosses need their beauty sleep.'); return; }
+  QZ = { arc, i: 0, right: 0, locked: false };
+  renderQuizQ();
+}
+function renderQuizQ() {
+  const q = QZ.arc.quiz[QZ.i];
+  openModal(`
+    <div>
+      <div class="quiz-prog">${QZ.arc.quiz.map((_,i)=>'<i class="'+(i<QZ.i?'done':'')+'"></i>').join('')}</div>
+      <h2 style="font-size:17px">👹 Boss Battle: ${esc(QZ.arc.title)}</h2>
+      <p class="sub">Question ${QZ.i+1} of ${QZ.arc.quiz.length} — get ${Math.ceil(QZ.arc.quiz.length*2/3)} right to win!</p>
+      <p style="font-weight:800;font-size:15px;margin-bottom:13px;line-height:1.45">${esc(q.q)}</p>
+      ${q.options.map((o,i)=>`<button class="opt" data-i="${i}" onclick="answerQ(${i})">${esc(o)}</button>`).join('')}
+    </div>`, true);
+}
+function answerQ(i) {
+  if (QZ.locked) return;
+  QZ.locked = true;
+  const q = QZ.arc.quiz[QZ.i];
+  const btns = document.querySelectorAll('#modal .opt');
+  btns.forEach(b => b.style.pointerEvents = 'none');
+  btns[q.answer].classList.add('right');
+  if (i === q.answer) { QZ.right++; SND.done(); }
+  else { btns[i].classList.add('wrong'); SND.wrong(); }
+  setTimeout(() => {
+    QZ.locked = false; QZ.i++;
+    if (QZ.i < QZ.arc.quiz.length) renderQuizQ(); else finishBoss();
+  }, 950);
+}
+function finishBoss() {
+  const need = Math.ceil(QZ.arc.quiz.length * 2 / 3);
+  const arc = QZ.arc, as = arcState(arc.id), today = todayStr();
+  const right = QZ.right;
+  QZ = null;
+  if (right >= need) {
+    S.quizPassed[arc.id] = today;
+    setStatus(today, arc.id, 'done');
+    if (!dailyDoneToday()) creditDay();
+    S.active = S.active.filter(x => x !== arc.id);
+    as.bossTry = null;
+    addXp(XP.quiz + XP.arc);
+    confetti('big'); SND.levelup(); buzz([40,60,40,60,120]);
+    openModal(`
+      <div class="center">
+        <span class="big-e">${arc.emoji}</span>
+        <h2>WORLD CONQUERED!</h2>
+        <p class="sub">You beat <b>${esc(arc.title)}</b> (${right}/${arc.quiz.length} on the boss) and earned <b>+${XP.quiz + XP.arc} XP</b>.<br><br>Pick your next adventure from <b>🗺️ New tracks</b> — or savour the win.</p>
+        <div class="row2">
+          <button class="btn wa" onclick="shareAchievement('arc',{arcId:'${arc.id}',right:${right}})">📤 Brag</button>
+          <button class="btn gold" onclick="closeModal();setHomeTab('new')">Pick next world 🗺️</button>
+        </div>
+      </div>`);
+  } else {
+    as.bossTry = today;
+    openModal(`
+      <div class="center">
+        <span class="big-e">😤</span>
+        <h2>So close!</h2>
+        <p class="sub">${right}/${arc.quiz.length} — you need ${need}. The boss holds the gate <i>today</i>, but bosses don't get stronger and you do. Skim a favourite level and rematch tomorrow. No streak damage. 💛</p>
+        <button class="btn play" style="width:100%" onclick="closeModal()">Rematch tomorrow 🔁</button>
+      </div>`);
+  }
+  checkBadges(); save(); render();
+}
+
+/* ---------- WhatsApp / share ---------- */
+function shareText(kind, p) {
+  const lvl = levelFor(S.xp), r = rankFor(lvl);
+  if (kind === 'level') {
+    const arc = ARCS[p.arcId];
+    return `🏹 Conquer: I just cleared Level ${p.day} of ${arc.emoji} ${arc.title} with ${'⭐'.repeat(p.stars)}! 🔥 ${S.streak}-day streak · LVL ${lvl} ${r[1]}. Your move. 😎`;
+  }
+  if (kind === 'arc') {
+    const arc = ARCS[p.arcId];
+    return `🏆 Conquer: WORLD CONQUERED — ${arc.emoji} ${arc.title}! Boss defeated ${p.right}/3. 🔥 ${S.streak}-day streak · LVL ${lvl} ${r[1]}. Bow. 👑`;
+  }
+  if (kind === 'levelup') {
+    return `${r[2]} Conquer: I just hit LEVEL ${p.level} — ${r[1]} rank! ${S.xp} XP · 🔥 ${S.streak}-day streak · ⭐ ${totalStars()} stars. Catch me if you can.`;
+  }
+  return `🏹 ${S.name}'s Conquer: LVL ${lvl} ${r[1]} · ${S.xp} XP · 🔥 ${S.streak}-day streak · ⭐ ${totalStars()} stars · ⚔️ ${S.questsDone} levels · 🏆 ${Object.keys(S.quizPassed).length} worlds conquered.`;
+}
+function drawCard(kind, p) {
+  const W = 1080, H = 1350;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b1024'); g.addColorStop(.55, '#141b45'); g.addColorStop(1, '#0b0f24');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const glow = (cx, cy, rad, col) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, rad); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); };
+  glow(W*.85, H*.12, 500, 'rgba(129,140,248,.28)');
+  glow(W*.1, H*.8, 520, 'rgba(34,211,238,.16)');
+  glow(W*.8, H*.9, 420, 'rgba(251,113,133,.15)');
+  x.fillStyle = 'rgba(255,255,255,.35)';
+  [[90,160],[980,220],[160,1180],[900,1100],[520,120],[220,420],[860,520]].forEach(([sx,sy],i)=>{ x.font = (i%2? 26 : 38) + 'px sans-serif'; x.fillText('✦', sx, sy); });
+  x.textAlign = 'center';
+  x.fillStyle = '#eef1ff';
+  x.font = '900 66px sans-serif'; x.fillText('A R C Q U E S T', W/2, 150);
+  x.fillStyle = '#9aa3c7'; x.font = '700 30px sans-serif'; x.fillText('LEVEL UP · ONE QUEST A DAY', W/2, 205);
+  x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(140, 240); x.lineTo(W-140, 240); x.stroke();
+
+  const lvl = levelFor(S.xp), r = rankFor(lvl);
+  let emoji = '🏹', head1 = '', head2 = '', stars = 0;
+  if (kind === 'level') { const a = ARCS[p.arcId]; emoji = a.emoji; head1 = `Level ${p.day} cleared!`; head2 = a.title; stars = p.stars; }
+  else if (kind === 'arc') { const a = ARCS[p.arcId]; emoji = a.emoji; head1 = 'World conquered!'; head2 = a.title; }
+  else if (kind === 'levelup') { emoji = r[2]; head1 = `Level ${p.level} reached!`; head2 = r[1] + ' rank'; }
+  else { emoji = '🏹'; head1 = `${S.name}'s Adventure`; head2 = `${r[2]} ${r[1]} · Level ${lvl}`; }
+
+  x.font = '300px sans-serif'; x.fillText(emoji, W/2, 610);
+  x.fillStyle = '#ffffff'; x.font = '900 84px sans-serif'; x.fillText(head1, W/2, 760);
+  x.fillStyle = '#c3cae8'; x.font = '700 48px sans-serif'; x.fillText(head2, W/2, 830);
+  if (stars) { x.font = '86px sans-serif'; x.fillText('⭐'.repeat(stars), W/2, 950); }
+
+  x.fillStyle = '#fde047'; x.font = '800 46px sans-serif';
+  x.fillText(`🔥 ${S.streak}-day streak    ⚡ ${S.xp.toLocaleString('en-IN')} XP    ⭐ ${totalStars()}`, W/2, stars ? 1060 : 1000);
+  x.fillStyle = '#9aa3c7'; x.font = '700 42px sans-serif';
+  x.fillText(`⚔️ ${S.questsDone} levels · 🏆 ${Object.keys(S.quizPassed).length} worlds · LVL ${lvl} ${r[1]}`, W/2, stars ? 1130 : 1070);
+
+  x.strokeStyle = 'rgba(255,255,255,.14)';
+  x.beginPath(); x.moveTo(140, 1210); x.lineTo(W-140, 1210); x.stroke();
+  x.fillStyle = '#eef1ff'; x.font = '800 44px sans-serif';
+  x.fillText(`${S.name} · ${new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})}`, W/2, 1285);
+  return cv;
+}
+async function shareAchievement(kind, p) {
+  S.flagShared = true; save(); checkBadges();
+  const text = shareText(kind, p);
+  try {
+    const cv = drawCard(kind, p);
+    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    if (blob && navigator.canShare && navigator.share) {
+      const file = new File([blob], 'arcquest.png', { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text });
+        toast('📤 Shared! Accountability achieved.');
+        return;
+      }
+    }
+  } catch(e) { /* fall through to WhatsApp link */ }
+  const base = S.partner ? `https://wa.me/${S.partner}?text=` : 'https://api.whatsapp.com/send?text=';
+  try { window.open(base + encodeURIComponent(text), '_blank'); toast('📤 Opening WhatsApp…'); }
+  catch(e) { toast('Could not open share — check pop-up settings.'); }
+}
+
+
+/* ---------- modal helpers ---------- */
+function openModal(html) {
+  $('#modal').innerHTML = html;
+  $('#overlay').classList.add('on');
+}
+function closeModal() {
+  $('#overlay').classList.remove('on');
+  LV = null;
+  setTimeout(() => { maybeShowLevelUp(); maybeShowBadges(); }, 250);
+}
+$('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay' && !QZ && S && S.onboarded) closeModal(); });
+
+/* ---------- onboarding ---------- */
+function showOnboarding(step) {
+  step = step || 1;
+  if (step === 1) {
+    openModal(`
+      <div class="center">
+        <span class="big-e">🏹</span>
+        <h2>Welcome to Conquer</h2>
+        <p class="sub">16 worlds. 152 levels. Start any of them, in any combination.<br>One level from any world keeps your daily streak 🔥. Miss a day? No guilt — come back and your first level pays a 🎁 +25 XP bonus.</p>
+        <input class="field" id="ob-name" value="${esc(S.name)}" maxlength="18" placeholder="Your player name">
+        <button class="btn play" style="width:100%" onclick="obStep2()">Continue ▸</button>
+      </div>`);
+  } else {
+    openModal(`
+      <div class="center">
+        <span class="big-e">⚖️</span>
+        <h2>Set your adventure</h2>
+        <p class="sub">Change any of this later in ⚙️ Settings.</p>
+        <input class="field" id="ob-partner" inputmode="numeric" placeholder="Accountability partner's WhatsApp (optional) e.g. 91XXXXXXXXXX" value="${esc(S.partner)}">
+        <p class="sub" style="font-size:11px;margin:-4px 0 10px">Set this and every 📤 Brag button fires straight into their chat.</p>
+        <button class="btn gold" style="width:100%" onclick="obFinish()">Start my adventure 🚀</button>
+      </div>`);
+  }
+}
+function obStep2() {
+  const v = $('#ob-name').value.trim();
+  if (v) S.name = v;
+  showOnboarding(2);
+}
+function obFinish() {
+  const pn = $('#ob-partner').value.replace(/\D/g, '');
+  if (pn) S.partner = pn;
+  S.onboarded = true;
+  save(); closeModal(); render();
+  confetti('big'); SND.levelup(); buzz([30,50,30]);
+  setTimeout(() => xpFloat('⚔️ Adventure begins!'), 300);
+}
+
+/* ---------- settings ---------- */
+function showSettings() {
+  openModal(`
+    <h2>⚙️ Settings</h2>
+    <div class="setline"><span>Player name</span><input class="field" style="width:150px;margin:0;padding:8px 12px;font-size:13px" value="${esc(S.name)}" maxlength="18" onchange="S.name=this.value.trim()||S.name;save();render()"></div>
+    <div class="setline"><span>Bonus levels (binge mode)</span>
+      <div class="seg">
+        <button class="${S.settings.binge?'on':''}" onclick="S.settings.binge=true;save();render();showSettings()">On</button>
+        <button class="${!S.settings.binge?'on':''}" onclick="S.settings.binge=false;save();render();showSettings()">Off</button>
+      </div></div>
+    <div class="setline"><span>Daily Intel side-quest</span>
+      <div class="seg">
+        <button class="${S.settings.intel?'on':''}" onclick="S.settings.intel=true;save();render();showSettings()">On</button>
+        <button class="${!S.settings.intel?'on':''}" onclick="S.settings.intel=false;save();render();showSettings()">Off</button>
+      </div></div>
+    <div class="setline"><span>Sounds</span>
+      <div class="seg">
+        <button class="${S.settings.sound?'on':''}" onclick="S.settings.sound=true;save();showSettings()">On</button>
+        <button class="${!S.settings.sound?'on':''}" onclick="S.settings.sound=false;save();showSettings()">Off</button>
+      </div></div>
+    <div class="setline"><span>Reminders (while app is open)</span>
+      <div class="seg"><button class="${S.settings.remind?'on':''}" onclick="enableRemind()">${S.settings.remind ? 'On' : 'Enable'}</button></div></div>
+    <div style="padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <div style="font-size:14px;font-weight:700;margin-bottom:7px">📤 Accountability partner (WhatsApp)</div>
+      <input class="field" style="margin-bottom:4px" inputmode="numeric" placeholder="e.g. 91XXXXXXXXXX (with country code)" value="${esc(S.partner)}" onchange="S.partner=this.value.replace(/\\D/g,'');save();toast(S.partner?'📤 Brags will fire straight to '+S.partner:'Partner cleared — shares will open the picker')">
+      <div style="font-size:11px;color:var(--faint);font-weight:700">Every Brag button sends your achievement card to this chat.</div>
+    </div>
+    <div style="margin-top:14px" class="row2">
+      <button class="mini" onclick="exportSave()">📤 Export save</button>
+      <button class="mini" onclick="importSaveUI()">📥 Import save</button>
+    </div>
+    <p class="sub" style="margin:14px 0 0;font-size:11.5px">📱 <b>On your phone:</b> once Conquer is hosted (see the install guide), open it in Chrome → <b>Install app</b>. It gets its own icon, runs fullscreen, works offline, and remembers everything on this device.<br><br>
+    ${LS_OK ? '💾 Progress auto-saves on this device after every action.' : '⚠️ This viewer blocks saving — use Export save to keep progress, and open the app in a normal browser for auto-save.'}</p>
+    <span class="small-link danger" onclick="resetAll()">Reset all progress</span>
+    <p class="footer-love">Conquer — Dreams and Worlds<br>inspired by Venky's ❤️</p>
+    <button class="btn play" style="width:100%;margin-top:8px" onclick="closeModal()">Done</button>
+  `);
+}
+function enableRemind() {
+  if (!('Notification' in window)) { toast('Notifications not supported here.'); return; }
+  Notification.requestPermission().then(p => {
+    if (p === 'granted') { S.settings.remind = true; save(); showSettings(); }
+  });
+}
+function exportSave() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  openModal(`
+    <h2>📤 Export save</h2>
+    <p class="sub">Copy this code somewhere safe (or paste it into Conquer on another device via Import).</p>
+    <textarea class="field" id="exp-code" readonly>${code}</textarea>
+    <button class="btn play" style="width:100%" onclick="copyExport()">Copy code</button>
+    <span class="small-link" onclick="showSettings()">← Back</span>`);
+  setTimeout(() => { const el = $('#exp-code'); el.focus(); el.select(); }, 60);
+}
+function copyExport() {
+  const el = $('#exp-code'); el.select();
+  try { document.execCommand('copy'); } catch(e){}
+  if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(()=>{});
+  toast('📋 Copied!');
+}
+function importSaveUI() {
+  openModal(`
+    <h2>📥 Import save</h2>
+    <p class="sub">Paste a save code from another device. This replaces current progress.</p>
+    <textarea class="field" id="imp-code" placeholder="Paste save code here"></textarea>
+    <button class="btn play" style="width:100%" onclick="importSave()">Import</button>
+    <span class="small-link" onclick="showSettings()">← Back</span>`);
+}
+function importSave() {
+  try {
+    const obj = migrate(JSON.parse(decodeURIComponent(escape(atob($('#imp-code').value.trim())))));
+    if (!obj.tracks) throw new Error('bad');
+    S = obj; save(); closeModal(); rollover(); render(); confetti();
+  } catch(e) { toast('That code did not work — copy the whole thing and try again.'); }
+}
+function resetAll() {
+  if (!confirm('Reset ALL progress? This cannot be undone.')) return;
+  if (!confirm('Really really sure? Streak, XP, stars and badges will vanish.')) return;
+  S = newState(); save(); closeModal(); render(); showOnboarding();
+}
+
+/* ---------- renderers ---------- */
+function render() { renderHud(); renderToday(); renderMap(); renderBadges(); renderStats(); }
+
+function renderHud() {
+  const lvl = levelFor(S.xp), r = rankFor(lvl);
+  const cur = xpForLevel(lvl), next = xpForLevel(lvl + 1);
+  const pct = Math.max(3, Math.min(100, Math.round((S.xp - cur) / (next - cur) * 100)));
+  const circ = 2 * Math.PI * 27;
+  $('#hud').innerHTML = `
+    <div class="lvl-ring">
+      <svg width="64" height="64"><circle cx="32" cy="32" r="27" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.12)" stroke-width="5"/>
+      <circle cx="32" cy="32" r="27" fill="none" stroke="url(#lg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - pct/100)}"/>
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs></svg>
+      <div class="num">${lvl}</div><div class="lab">LVL</div>
+    </div>
+    <div class="hud-mid">
+      <div class="hud-name">${esc(S.name)} <span style="font-size:15px">${r[2]}</span></div>
+      <div class="hud-rank">${r[1]} · ${S.xp.toLocaleString('en-IN')} XP · ⭐ ${totalStars()}</div>
+      <div class="xpbar"><i style="width:${pct}%"></i><b>${next - S.xp} to LVL ${lvl+1}</b></div>
+    </div>
+    <div class="hud-right">
+      <div class="streak-chip ${S.streak > 0 ? 'hot' : ''}"><span class="fl">🔥</span> ${S.streak}</div>
+      <button class="gear" onclick="showSettings()">⚙️</button>
+    </div>`;
+}
+
+function suggestNext() {
+  const playable = S.active.filter(id => playMode(id) && position(id).kind === 'quest');
+  if (!playable.length) return null;
+  playable.sort((a, b) => {
+    const da = statusToday(a) === 'done' ? 1 : 0, db = statusToday(b) === 'done' ? 1 : 0;
+    if (da !== db) return da - db;
+    const la = arcState(a).last || arcState(a).started || '', lb = arcState(b).last || arcState(b).started || '';
+    return la < lb ? -1 : la > lb ? 1 : 0;
+  });
+  return playable[0];
+}
+function weekDots() {
+  let dots = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(todayStr(), -i), h = S.history[d] || {};
+    let c = 'rgba(255,255,255,.12)', t = '';
+    if (h.dailyDone) { c = '#34d399'; t = '✓'; }
+    const isToday = i === 0;
+    dots += `<span class="wd" style="background:${c}${isToday ? ';outline:2px solid rgba(255,255,255,.5)' : ''}">${t}</span>`;
+  }
+  return dots;
+}
+const BADGE_PROGRESS = {
+  streak3: s => [s.bestStreak, 3, 'day streak'], streak7: s => [s.bestStreak, 7, 'day streak'],
+  streak14: s => [s.bestStreak, 14, 'day streak'], streak30: s => [s.bestStreak, 30, 'day streak'],
+  streak60: s => [s.bestStreak, 60, 'day streak'], streak100: s => [s.bestStreak, 100, 'day streak'],
+  quests25: s => [s.questsDone, 25, 'levels'], quests100: s => [s.questsDone, 100, 'levels'],
+  stars50: s => [totalStars(), 50, 'stars'], stars150: s => [totalStars(), 150, 'stars'],
+  perfect5: s => [s.perfectDays, 5, 'perfect days'], intel10: s => [(s.intelCount || 0), 10, 'intel reads'],
+};
+function nearestBadge() {
+  let best = null;
+  for (const b of BADGES) {
+    if (S.badges[b.id] || !BADGE_PROGRESS[b.id]) continue;
+    const [cur, target, unit] = BADGE_PROGRESS[b.id](S);
+    const frac = cur / target;
+    if (frac >= 1) continue;
+    if (!best || frac > best.frac) best = { b, frac, left: target - cur, unit };
+  }
+  return best;
+}
+let homeTab = 'ongoing';
+function setHomeTab(t) { homeTab = t; render(); const el = $('#screen-today'); if (el) window.scrollTo(0, 0); }
+
+function heroCard(id) {
+  const arc = ARCS[id], meta = TRACK_META[arc.track], as = arcState(id), pos = position(id), st = statusToday(id);
+  const styl = worldStyle(id);
+
+  if (pos.kind === 'boss') {
+    const tried = as.bossTry === todayStr();
+    return `<div class="hero bossy"><div class="hero-in" style="${styl}">
+      <div class="hero-art" style="--tint1:rgba(253,224,71,.35);--tint2:rgba(245,158,11,.35)">👹</div>
+      <div class="hero-m">
+        <div class="hero-world">${arc.emoji} ${esc(arc.title).toUpperCase()} — FINAL GATE</div>
+        <div class="hero-title">Boss Battle!</div>
+        <div class="hero-sub">${tried ? 'The boss shrugged you off today — rematch unlocks tomorrow. 💪' : arc.quiz.length + ' questions between you and the world badge (+' + (XP.quiz + XP.arc) + ' XP).'}</div>
+        <div class="hero-btns"><button class="btn gold" ${tried ? 'disabled' : ''} onclick="startBoss('${id}')">⚔️ Fight!</button><button class="btn ghost" onclick="pauseArc('${id}')">⏸</button></div>
+      </div></div></div>`;
+  }
+
+  const q = pos.quest;
+  const typeIcon = {video:'▶️', course:'🎓', read:'📖', practice:'🛠️', audio:'🎧'}[q.type] || '✨';
+  const mode = playMode(id);
+  let body = '';
+  if (st === 'done') {
+    const stars = as.day > 1 ? levelStars(id, as.day - 1) : 0;
+    body = `<div class="hero-sub">✅ Level ${as.day - 1} cleared today ${stars ? '<span class="starrow-sm">' + '★'.repeat(stars) + '</span>' : ''} — next: <b>${esc(q.title)}</b></div>
+      <div class="hero-btns">${mode === 'bonus' ? `<button class="btn play" onclick="openLevel('${id}')">⚡ Bonus level (½ XP) · ${bonusLeft()} left</button>` : '<button class="btn ghost" disabled>🌤️ Next level unlocks tomorrow</button>'}</div>`;
+  } else {
+    const brief = q.task.length > 92 ? q.task.slice(0, 92).trim() + '…' : q.task;
+    body = `
+      <div class="hero-sub">${typeIcon} ${q.minutes} min · ${esc(brief)}</div>
+      <div class="hero-btns">
+        ${mode ? `<button class="btn play" onclick="openLevel('${id}')">${mode === 'bonus' ? '⚡ Play (½ XP)' : '▶ Play Level ' + as.day}</button>` : '<button class="btn ghost" disabled>🌤️ Tomorrow</button>'}
+        <button class="btn ghost" onclick="pauseArc('${id}')">⏸</button>
+      </div>`;
+  }
+  return `<div class="hero" style="${styl}"><div class="hero-in" style="${styl}">
+    <div class="hero-art">${arc.emoji}</div>
+    <div class="hero-m">
+      <div class="hero-world">${meta.e} ${meta.label.toUpperCase()} · ${esc(arc.title).toUpperCase()}<span class="lvl-tag">LVL ${Math.min(as.day, arc.quests.length)}/${arc.quests.length}</span></div>
+      <div class="hpbar"><i style="width:${Math.round((as.day - 1) / arc.quests.length * 100)}%"></i></div>
+      <div class="hero-title">${st === 'done' ? 'Cleared for today! 🎉' : esc(q.title)}</div>
+      ${body}
+    </div></div></div>`;
+}
+
+function pickCard(id, ctx) {
+  const arc = ARCS[id], wm = wmeta(id), meta = TRACK_META[arc.track];
+  const conquered = !!S.quizPassed[id];
+  const as = arcState(id);
+  const prog = as && as.day > 1 ? ' · resumes at LVL ' + Math.min(as.day, arc.quests.length) : '';
+  let btns = '';
+  if (conquered) btns = '<span class="chip gold">👑</span>';
+  else if (ctx === 'wish') btns = `<button class="mini go" onclick="startArc('${id}')">▶ Start</button><button class="mini" onclick="wishlistRemove('${id}')">✕</button>`;
+  else btns = `<button class="mini go" onclick="startArc('${id}')">▶ Start</button>`;
+  return `<div class="pick ${conquered ? 'got' : ''}" style="${worldStyle(id)}">
+    <div class="art">${arc.emoji}</div>
+    <div class="m"><b>${esc(arc.title)}</b><em>${esc(wm.blurb)}</em><span>${meta.e} ${esc(arc.subject)} · ${arc.quests.length} lessons${prog}</span></div>
+    <div class="btns">${btns}</div>
+  </div>`;
+}
+
+function renderToday() {
+  const today = todayStr();
+  const isBday = today.slice(5) === '12-16';
+  let html = `<div class="date-row"><h2>Conquer</h2><span>${niceDate(today)}</span></div>
+  <div class="subtabs">
+    <button class="${homeTab === 'ongoing' ? 'on' : ''}" onclick="setHomeTab('ongoing')">⚔️ Ongoing${S.active.length ? ' · ' + S.active.length : ''}</button>
+    <button class="${homeTab === 'new' ? 'on' : ''}" onclick="setHomeTab('new')">🗺️ New tracks</button>
+    <button class="${homeTab === 'wish' ? 'on' : ''}" onclick="setHomeTab('wish')">📝 Wishlist${S.notes.length ? ' · ' + S.notes.length : ''}</button>
+  </div>`;
+  if (isBday) {
+    const yr = today.slice(0,4);
+    if (!S.bdayGift[yr]) { S.bdayGift[yr] = true; S.xp += XP.bday; save(); setTimeout(() => { confetti('big'); SND.levelup(); }, 400); }
+    html += `<div class="banner bday">🎂 <b>Happy Birthday, ${esc(S.name)}!</b> A +${XP.bday} XP gift is in your bar. Today's levels are optional — cake is mandatory. — V & A 💛</div>`;
+  }
+  if (!LS_OK && !CS_OK) html += `<div class="banner warn">⚠️ This preview can't auto-save. For real progress open ArcQuest in your browser / installed app (⚙️ → Export/Import moves saves).</div>`;
+
+  if (homeTab === 'ongoing') {
+    if (!S.active.length) {
+      html += `<div class="banner">🗺️ Nothing ongoing yet. Start any world from <b>New tracks</b> — start as many as you like, one level a day keeps the streak alive.</div>`;
+    } else {
+      const done = dailyDoneToday();
+      const rc = 2 * Math.PI * 13;
+      html += `<div class="todaystrip">
+        <div class="dayring">
+          <svg width="34" height="34"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/>
+          <circle cx="17" cy="17" r="13" fill="none" stroke="${done ? '#34d399' : '#22d3ee'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${rc}" stroke-dashoffset="${done ? 0 : rc * 0.999}"/></svg>
+          <i>${done ? '✓' : ''}</i>
+        </div>
+        <div class="ts-m">
+          <b>${done ? 'Streak safe for today!' : S.comebackReady ? '🎁 Welcome back — your first level today pays +25 bonus XP' : 'Clear any 1 level to keep the streak'}</b>
+          <span>🔥 ${S.streak} day${S.streak === 1 ? '' : 's'}</span>
+        </div>
+        <div class="wdots">${weekDots()}</div>
+      </div>`;
+      const nb = nearestBadge();
+      if (nb) html += `<div class="nudge" onclick="go('stats')">🏅 <b>${esc(nb.b.name)}</b> — ${nb.left} more ${nb.unit} to go <span class="pb"><i style="width:${Math.round(nb.frac * 100)}%"></i></span></div>`;
+      S.active.forEach(id => { html += heroCard(id); });
+    }
+    if (S.settings.intel && INTEL.length) {
+      const pick = INTEL[epochDays(today) % INTEL.length];
+      const done = S.history[today] && S.history[today].intel;
+      html += `<div class="intel"><span class="em">🗞️</span>
+        <div class="t"><b>Daily Intel: ${esc(pick.title)}</b><span>${esc(pick.note || '')} (+${XP.intel} XP)</span></div>
+        ${done ? '<button class="mini" disabled>✅</button>'
+               : `<a class="mini go" href="${esc(pick.url)}" target="_blank" rel="noopener">Open</a><button class="mini" onclick="intelDone()">Done</button>`}
+      </div>`;
+    }
+    if (S.active.length > 1 && S.active.every(id => statusToday(id) === 'done')) {
+      html += `<div class="banner ok">🌟 Every ongoing track cleared — Perfect Day! Go live your life, champion.</div>`;
+    }
+  } else if (homeTab === 'new') {
+    const avail = t => CURRICULUM.order[t].filter(id => !S.active.includes(id));
+    const mind = avail('mind'), soul = avail('soul');
+    html += `<div class="banner">Start any world, any time, in any combination. Ideas for later go in 📝 Wishlist.</div>`;
+    if (mind.length) { html += `<div class="sechead">🧠 Mind — career & money</div>`; mind.forEach(id => html += pickCard(id, 'new')); }
+    if (soul.length) { html += `<div class="sechead">🎨 Soul — joy & craft</div>`; soul.forEach(id => html += pickCard(id, 'new')); }
+    if (!mind.length && !soul.length) html += `<div class="banner ok">Every single world is ongoing or conquered. Legend. 👑</div>`;
+  } else {
+    html += `<div class="banner">📝 Your space — future learnings, ideas, anything. It stays right here in the app.</div>
+    <div class="note-in">
+      <textarea id="note-in" rows="3" placeholder="e.g. Learn French after Spanish · pottery class? · idea for work…"></textarea>
+      <button class="btn play" style="width:100%;margin-top:8px" onclick="addNote()">＋ Add note</button>
+    </div>`;
+    if (!S.notes.length) html += `<div class="banner">Nothing jotted yet — your first note goes right here.</div>`;
+    else S.notes.forEach(n => {
+      const prev = n.text.length > 90 ? n.text.slice(0, 90) + '…' : n.text;
+      html += `<div class="note-tile" onclick="viewNote(${n.id})"><span class="nd">🗓 ${n.ts}</span><p>${esc(prev)}</p></div>`;
+    });
+  }
+  $('#screen-today').innerHTML = html;
+}
+
+/* ---------- WORLD MAP ---------- */
+let mapTrack = 'mind';
+function setMapTrack(t) { mapTrack = t; renderMap(); }
+const openWorlds = new Set();
+function toggleWorld(aid) { openWorlds.has(aid) ? openWorlds.delete(aid) : openWorlds.add(aid); renderMap(); }
+function renderMap() {
+  const t = mapTrack;
+  let html = `<div class="date-row"><h2>World Map</h2><span>⭐ ${totalStars()} collected</span></div>
+  <div class="trackswitch">
+    <button class="${t==='mind'?'on mind':''}" onclick="setMapTrack('mind')">🧠 Mind</button>
+    <button class="${t==='soul'?'on soul':''}" onclick="setMapTrack('soul')">🎨 Soul</button>
+  </div>`;
+
+  CURRICULUM.order[t].forEach((aid) => {
+    const arc = ARCS[aid], wm = wmeta(aid), styl = worldStyle(aid);
+    const conquered = !!S.quizPassed[aid];
+    const ongoing = S.active.includes(aid);
+    const as = arcState(aid);
+    const stateCls = conquered ? 'done' : ongoing ? 'current' : '';
+    const clearedQ = conquered ? arc.quests.length : as ? Math.min(as.day - 1, arc.quests.length) : 0;
+    const pct = Math.round(clearedQ / arc.quests.length * 100);
+    const circ2 = 2 * Math.PI * 18;
+    const wstars = worldStars(aid);
+
+    const isOpen = openWorlds.has(aid);
+    html += `<div class="world ${stateCls} ${isOpen ? 'open' : ''}" style="${styl}">
+      <div class="world-head" onclick="toggleWorld('${aid}')">
+        <div class="world-art">${arc.emoji}</div>
+        <div class="m">
+          <b>${esc(arc.title)}</b>
+          <em>${esc(wm.blurb)}</em>
+          <span>${esc(arc.subject)} · ${arc.quests.length} levels · ⭐ ${wstars}/${arc.quests.length * 3}</span>
+        </div>
+        <div class="ring"><svg width="44" height="44"><circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="4"/>
+          <circle cx="22" cy="22" r="18" fill="none" stroke="${conquered ? '#fde047' : wm.c[0]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circ2}" stroke-dashoffset="${circ2 * (1 - pct/100)}"/></svg><i>${pct}%</i></div>
+        <span class="wcar">›</span>
+      </div>
+      <div class="wbody">`;
+
+    if (conquered) html += `<span class="done-tag">🏆 Conquered · boss defeated · ⭐ ${wstars}</span>` + pathHtml(arc, as || { day: arc.quests.length + 1 });
+    else if (ongoing) html += pathHtml(arc, as);
+    else html += `<button class="playnext" onclick="event.stopPropagation();startArc('${aid}')">${as && as.day > 1 ? '▶ Resume this world (LVL ' + Math.min(as.day, arc.quests.length) + ')' : '▶ Start this world'}</button><div class="preview-path">${pathHtml(arc, as || { day: 1 })}</div>`;
+    html += `</div></div>`;
+  });
+  $('#screen-map').innerHTML = html;
+}
+function pathHtml(arc, as) {
+  const N = arc.quests.length;
+  const total = N + 1; // + boss
+  const yStep = 78, y0 = 46;
+  const H = y0 + (total - 1) * yStep + 58;
+  const pt = i => ({ xp: 50 + 33 * Math.sin(i * 1.15 + 0.9), yp: y0 + i * yStep });
+  let segs = '';
+  for (let i = 0; i < total - 1; i++) {
+    const a = pt(i), b = pt(i + 1);
+    const isSolid = (i + 1) <= as.day - 1;
+    segs += `<path d="M ${a.xp} ${a.yp} C ${a.xp} ${a.yp + 39}, ${b.xp} ${b.yp - 39}, ${b.xp} ${b.yp}"
+      fill="none" stroke="${isSolid ? wmeta(arc.id).c[0] : 'rgba(255,255,255,.14)'}" stroke-width="${isSolid ? 4 : 3}"
+      ${isSolid ? '' : 'stroke-dasharray="2,7"'} stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  let nodes = '';
+  for (let i = 0; i < N; i++) {
+    const lvlN = i + 1, p = pt(i);
+    const cleared = lvlN < as.day;
+    const isCur = lvlN === as.day;
+    const st = levelStars(arc.id, lvlN);
+    const cls = cleared ? 'done' : isCur ? 'cur' : 'locked';
+    nodes += `<div class="lnode ${cls}" style="left:${p.xp}%;top:${p.yp}px" onclick="nodeTap('${arc.id}',${lvlN})" title="${esc(arc.quests[i].title)}">
+      ${cleared ? '✓' : isCur ? lvlN : '🔒'}
+      ${cleared && st ? `<span class="stars-under">${'★'.repeat(st)}${'<span style="opacity:.25">★</span>'.repeat(3 - st)}</span>` : ''}
+    </div>`;
+    const onLeft = p.xp > 50;
+    nodes += `<div class="lname ${onLeft ? 'l' : 'r'} ${cls}" style="top:${p.yp}px;${onLeft ? 'right:' + (100 - p.xp + 8) + '%' : 'left:' + (p.xp + 8) + '%'}" onclick="nodeTap('${arc.id}',${lvlN})"><b>LVL ${lvlN}</b> ${esc(arc.quests[i].title)}<i>${arc.quests[i].minutes} min · ${esc(arc.quests[i].type)}</i></div>`;
+    if (isCur) nodes += `<div class="marker" style="left:${p.xp}%;top:${p.yp}px">🏹</div>`;
+  }
+  const bp = pt(total - 1);
+  const bossCur = as.day > N && !S.quizPassed[arc.id];
+  nodes += `<div class="lnode boss ${S.quizPassed[arc.id] ? 'pass' : bossCur ? 'cur' : 'locked'}" style="left:${bp.xp}%;top:${bp.yp}px" onclick="bossTap('${arc.id}')" title="Boss Battle">👹</div>`;
+  nodes += `<div class="lname ${bp.xp > 50 ? 'l' : 'r'} boss" style="top:${bp.yp}px;${bp.xp > 50 ? 'right:' + (100 - bp.xp + 8) + '%' : 'left:' + (bp.xp + 8) + '%'}" onclick="bossTap('${arc.id}')"><b>BOSS</b> ${esc(arc.title)} Boss Battle<i>3-question gate</i></div>`;
+  if (bossCur) nodes += `<div class="marker" style="left:${bp.xp}%;top:${bp.yp}px">🏹</div>`;
+  return `<div class="path-wrap" style="height:${H}px">
+    <svg class="path-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none">${segs}</svg>
+    ${nodes}
+  </div>`;
+}
+function nodeTap(id, lvlN) {
+  const as = arcState(id), arc = ARCS[id];
+  if (!arc || !as) return;
+  if (lvlN < as.day) { // cleared — info
+    const q = arc.quests[lvlN - 1], st = levelStars(id, lvlN);
+    openModal(`
+      <div class="center" style="${worldStyle(id)}">
+        <span class="big-e">${arc.emoji}</span>
+        <h2 style="font-size:18px">Level ${lvlN}: ${esc(q.title)}</h2>
+        <p class="sub">Cleared ${st ? 'with <span style="color:var(--gold)">' + '★'.repeat(st) + '</span>' : ''} — rewatch anytime.</p>
+        <a class="btn play" style="width:100%" href="${esc(q.url)}" target="_blank" rel="noopener">↻ Rewatch (${q.minutes} min)</a>
+        <span class="small-link" onclick="closeModal()">close</span>
+      </div>`);
+  } else if (lvlN === as.day) {
+    openLevel(id);
+  } else {
+    toast(`🔒 No skipping inside a world! Clear Level ${as.day} first — Boss's orders.`);
+    buzz([40]);
+    const el = event && event.currentTarget;
+    if (el) { el.classList.add('deny'); setTimeout(() => el.classList.remove('deny'), 700); }
+  }
+}
+function bossTap(id) {
+  const arc = ARCS[id], as = arcState(id);
+  if (!arc || !as) return;
+  if (S.quizPassed[id]) { toast('🏆 Boss already defeated!'); return; }
+  if (position(id).kind !== 'boss') { toast(`🔒 Clear all ${arc.quests.length} levels to face the boss!`); buzz([40]); return; }
+  startBoss(id);
+}
+
+/* ---------- badges & stats ---------- */
+function showBadgesModal() {
+  const got = Object.keys(S.badges).length;
+  const sorted = [...BADGES].sort((a, b) => (S.badges[b.id] ? 1 : 0) - (S.badges[a.id] ? 1 : 0));
+  const won = sorted.filter(b => S.badges[b.id]);
+  const left = sorted.filter(b => !S.badges[b.id]);
+  const card = b => { const earned = S.badges[b.id]; return `<div class="bdg ${earned ? '' : 'locked'}"><span class="e">${earned ? b.e : '🔒'}</span><b>${esc(b.name)}</b><span>${esc(b.desc)}${earned ? '<br>✓ ' + earned : ''}</span></div>`; };
+  openModal(`
+    <div style="max-height:74vh;overflow-y:auto;-webkit-overflow-scrolling:touch">
+      <div class="date-row" style="margin-bottom:10px"><h2>🏅 Badge Shelf</h2><span>${got}/${BADGES.length}</span></div>
+      ${won.length ? `<h3 class="modal-sub">Conquered · ${won.length}</h3><div class="badge-grid">${won.map(card).join('')}</div>` : ''}
+      <h3 class="modal-sub">Still to conquer · ${left.length}</h3><div class="badge-grid">${left.map(card).join('')}</div>
+    </div>
+    <button class="btn play" style="width:100%;margin-top:12px" onclick="closeModal()">Close</button>`);
+}
+function showRanksModal() {
+  const lvl = levelFor(S.xp), r = rankFor(lvl);
+  let rows = '';
+  RANKS.forEach(x => {
+    const achieved = lvl >= x[0];
+    rows += `<div class="r ${r[0] === x[0] ? 'cur' : ''}" style="${achieved ? '' : 'opacity:.45'}"><span>${achieved ? x[2] : '🔒'}</span> ${x[1]} <span class="lv">LVL ${x[0]}+ ${achieved ? '✓' : '· ' + xpForLevel(x[0]).toLocaleString('en-IN') + ' XP'}</span></div>`;
+  });
+  openModal(`
+    <div style="max-height:74vh;overflow-y:auto;-webkit-overflow-scrolling:touch">
+      <div class="date-row" style="margin-bottom:10px"><h2>🎖️ Rank Ladder</h2><span>LVL ${lvl} · ${S.xp.toLocaleString('en-IN')} XP</span></div>
+      <div class="ranks">${rows}</div>
+    </div>
+    <button class="btn play" style="width:100%;margin-top:12px" onclick="closeModal()">Close</button>`);
+}
+function renderBadges() { renderStats(); }
+function renderStats() {
+  const lvl = levelFor(S.xp), r = rankFor(lvl);
+  const arcsDone = Object.keys(S.quizPassed).length;
+  let week = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(todayStr(), -i);
+    const h = S.history[d] || {};
+    const n = Object.keys(h).filter(k => ARCS[k] && h[k] === 'done').length + (h.intel ? 0.5 : 0);
+    const hpx = n === 0 ? 4 : Math.min(72, 18 + n * 22);
+    week += `<div class="col"><div class="bar ${n === 0 ? 'zero' : ''}" style="height:${hpx}px"></div><label>${dayShort(d)}</label></div>`;
+  }
+  $('#screen-stats').innerHTML = `
+    <div class="date-row"><h2>The Journey So Far</h2><span>since ${S.created}</span></div>
+    <div class="stat-grid">
+      <div class="stat"><b>${S.xp.toLocaleString('en-IN')}</b><span>Total XP</span></div>
+      <div class="stat"><b>⭐ ${totalStars()}</b><span>Stars</span></div>
+      <div class="stat"><b>${S.questsDone}</b><span>Levels cleared</span></div>
+      <div class="stat"><b>${S.bestStreak} 🔥</b><span>Best streak</span></div>
+      <div class="stat"><b>${arcsDone} 🏆</b><span>Worlds conquered</span></div>
+      <div class="stat"><b>${S.perfectDays} 🌈</b><span>Perfect days</span></div>
+      <div class="stat tap" onclick="showBadgesModal()"><b>🏅 ${Object.keys(S.badges).length}/${BADGES.length}</b><span>Badges · tap to view</span></div>
+      <div class="stat tap" onclick="showRanksModal()"><b>${r[2]} LVL ${lvl}</b><span>${esc(r[1])} · tap for ladder</span></div>
+    </div>
+    <button class="btn wa" style="width:100%;margin-bottom:14px" onclick="shareAchievement('progress',{})">📤 Share my progress card</button>
+    <div class="panel"><h3>📅 Last 7 days</h3><div class="week">${week}</div></div>
+    <p class="footer-love">Conquer — Dreams and Worlds<br>inspired by Venky's ❤️</p>`;
+}
+
+/* ---------- nav ---------- */
+document.querySelectorAll('#nav button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#nav button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+    $('#screen-' + b.dataset.s).classList.add('on');
+    if (b.dataset.s === 'map') {
+      renderMap();
+      setTimeout(() => { const cur = document.querySelector('.lnode.cur'); if (cur) cur.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80);
+    }
+  });
+});
+
+/* ---------- reminders + midnight rollover ---------- */
+let lastRemindDay = null;
+setInterval(() => {
+  if (S && S.lastDayProcessed !== todayStr()) { rollover(); render(); }
+  if (!S || !S.settings.remind || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const now = new Date(), hh = now.getHours(), today = todayStr();
+  const pending = S.active.length > 0 && !dailyDoneToday();
+  if (pending && (hh === 8 || hh === 20) && lastRemindDay !== today + '-' + hh) {
+    lastRemindDay = today + '-' + hh;
+    try { new Notification('ArcQuest 🏹', { body: hh === 8 ? 'Your levels are ready, ' + S.name + '! One from any world keeps the streak.' : 'Evening check-in: one level from any world keeps the streak alive' }); } catch(e){}
+  }
+}, 45000);
+
+/* ---------- boot ---------- */
+(async () => {
+  await load();
+  rollover();
+  render();
+  if (!S.onboarded) showOnboarding();
+})();
+window.addEventListener('resize', () => { confettiCanvas.width = innerWidth; confettiCanvas.height = innerHeight; });
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+/* expose handlers used by inline HTML */
+window.openLevel = openLevel; window.startCheck = startCheck; window.answerCheck = answerCheck;
+window.intelDone = intelDone;
+window.startBoss = startBoss; window.answerQ = answerQ;
+window.nodeTap = nodeTap; window.bossTap = bossTap; window.setMapTrack = setMapTrack;
+window.startArc = startArc; window.wishlistAdd = wishlistAdd; window.wishlistRemove = wishlistRemove;
+window.pauseArc = pauseArc; window.setHomeTab = setHomeTab;
+window.shareAchievement = shareAchievement;
+window.showSettings = showSettings; window.closeModal = closeModal;
+window.obStep2 = obStep2; window.obFinish = obFinish;
+window.enableRemind = enableRemind; window.exportSave = exportSave; window.copyExport = copyExport;
+window.importSaveUI = importSaveUI; window.importSave = importSave; window.resetAll = resetAll;
+window.toast = toast;
+
+</script>
+</body>
+</html>
